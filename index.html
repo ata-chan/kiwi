@@ -589,10 +589,23 @@
       @keyframes float-up { to { transform: translateY(-36px); opacity: 0; } }
       .field-overlay {
         position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; gap: 12px; text-align: center;
+        align-items: center; justify-content: flex-start; gap: 12px; text-align: center;
         padding: 20px; background: rgba(255, 253, 246, .9); color: #46351f;
-        overflow-y: auto;
+        overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       }
+      /* Center short content (start screen) without clipping the top when
+         content is taller than the field: auto margins collapse to 0 on
+         overflow, so the result can always be scrolled back to the top. */
+      .field-overlay > * { flex-shrink: 0; }
+      .field-overlay > :first-child { margin-top: auto; }
+      .field-overlay > :last-child { margin-bottom: auto; }
+      .field-overlay.is-result > :first-child { margin-top: 0; }
+      .field-overlay.is-result > :last-child { margin-bottom: 0; }
+      /* On the result screen the generated image alone carries the score
+         and the item breakdown, so the duplicate text / tally stay hidden. */
+      .field-overlay.is-result #overlay-title,
+      .field-overlay.is-result #overlay-text,
+      .field-overlay.is-result #result-tally { display: none !important; }
       .field-overlay[hidden] { display: none; }
       .overlay-title { margin: 0; font-size: 1.35rem; font-weight: 900; }
       .overlay-text { margin: 0; font-weight: 700; font-size: .95rem; line-height: 1.9; }
@@ -606,10 +619,7 @@
       .share-area[hidden] { display: none; }
       .share-label { margin: 0 0 8px; font-weight: 900; font-size: .88rem; color: var(--ink-soft); }
       .share-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-      .btn-x { background: #000; color: #fff; box-shadow: var(--shadow); }
-      .btn-x svg { width: 17px; height: 17px; flex: none; }
-      .btn-x:hover { filter: brightness(1.6); }
-      .btn-x:focus-visible, #share-native:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      #share-native:focus-visible, #share-copy:focus-visible, #share-save:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
       .share-note { margin: 8px 0 0; min-height: 1.6em; font-weight: 900; font-size: .85rem; color: var(--leaf-deep); }
       /* generated result image preview (the same PNG the share/save buttons use) */
       .result-preview { margin: 0 auto 10px; max-width: 440px; }
@@ -1255,7 +1265,6 @@
                 <p class="overlay-title" id="overlay-title">30秒たまご集め</p>
                 <p class="overlay-text" id="overlay-text">現れたアイテムをタップして集めよう。<br />たまご 10点 ／ お花 15点 ／ 羽根 20点 ／ 金のたまご 30点</p>
                 <div class="result-tally" id="result-tally" hidden></div>
-                <button class="btn btn-primary" type="button" id="game-start">スタート</button>
                 <div class="share-area" id="share-area" hidden>
                   <figure class="result-preview" id="result-preview-wrap" hidden>
                     <img id="result-preview" alt="ミニゲームの結果画像（スコアと集めたアイテムの内訳）" />
@@ -1263,15 +1272,13 @@
                   </figure>
                   <p class="share-label">結果を共有する</p>
                   <div class="share-btns">
-                    <button class="btn btn-x" type="button" id="share-x">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2.6h3.4l-7.4 8.5 8.7 11.5h-6.8l-5.3-7-6.1 7H2l7.9-9.1L1.5 2.6h7l4.8 6.3 5.6-6.3zm-1.2 17.9h1.9L7.1 4.5H5.1l12.6 16z" fill="currentColor"/></svg>
-                      Xでポスト
-                    </button>
                     <button class="btn btn-ghost" type="button" id="share-native">画像つきで共有</button>
                     <button class="btn btn-ghost" type="button" id="share-save">画像を保存</button>
+                    <button class="btn btn-ghost" type="button" id="share-copy">共有文をコピー</button>
                   </div>
                   <p class="share-note" id="share-note" role="status"></p>
                 </div>
+                <button class="btn btn-primary" type="button" id="game-start">スタート</button>
               </div>
             </div>
             <div class="game-foot">
@@ -1626,7 +1633,7 @@
         var resetBtn = document.getElementById("game-reset");
         var resultTally = document.getElementById("result-tally");
         var shareArea = document.getElementById("share-area");
-        var shareX = document.getElementById("share-x");
+        var shareCopyBtn = document.getElementById("share-copy");
         var shareNativeBtn = document.getElementById("share-native");
         var shareNote = document.getElementById("share-note");
         var SITE_URL = "https://ata-chan.github.io/kiwi/";
@@ -2117,23 +2124,11 @@
             });
           });
         }
-        // X button: open the share sheet WITH the result image file attached
-        // (Web Share API), so the post carries the result image itself instead
-        // of the site's OGP card. Where file sharing is unavailable, save the
-        // image and tell the player to attach it to their post manually.
-        if (shareX) {
-          shareX.addEventListener("click", function () {
-            var text = buildShareText();
-            generateResultImage().then(function (file) {
-              if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-                navigator.share({ files: [file], text: text })
-                  .catch(function (err) {
-                    if (err && err.name !== "AbortError") saveResultImage();
-                  });
-              } else {
-                saveResultImage();
-              }
-            });
+        // Copy button: on PC the share sheet does not jump straight to X,
+        // so let the player copy the fixed share text and paste it into a post.
+        if (shareCopyBtn) {
+          shareCopyBtn.addEventListener("click", function () {
+            copyShareText(buildShareText());
           });
         }
         if (shareSaveBtn) {
@@ -2379,6 +2374,8 @@
           timebarEl.style.width = "0%";
           timebarEl.classList.remove("danger");
           cheerEl.textContent = "おつかれさま！結果が出たよ。";
+          overlay.classList.add("is-result");
+          if (overlay) overlay.scrollTop = 0;
           overlayTitle.textContent = "結果発表";
           overlayText.innerHTML = "スコアは <strong>" + score + "点</strong>（集めた数 " + count + "個）<br />" +
             "たまご " + (counts.egg || 0) + "個 ・ お花 " + (counts.flower || 0) + "個 ・ 羽根 " + (counts.feather || 0) + "枚 ・ 金のたまご " + (counts.gold || 0) + "個" +
@@ -2438,6 +2435,7 @@
           resultImagePromise = null;
           hideResultPreview();
           if (resultTally) { resultTally.hidden = true; resultTally.innerHTML = ""; }
+          overlay.classList.remove("is-result");
           overlay.hidden = true;
           playing = true;
           if (lane) { lane.classList.add("playing"); lane.classList.remove("done"); }
