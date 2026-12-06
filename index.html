@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light only" />
     <!-- このページは日本語原文が正本。ブラウザの自動翻訳で語順や文字が
          崩れるのを防ぐため、翻訳対象から外す（html translate="no" と併用） -->
     <meta name="google" content="notranslate" />
@@ -21,6 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
     <style>
       :root {
+        color-scheme: light only;
         --paper: #fbf5e6;
         --paper-2: #f4ead2;
         --card: #fffdf6;
@@ -36,24 +37,6 @@
         --line: #e2d3ae;
         --shadow: 0 10px 30px rgba(90, 66, 20, .14);
         --radius: 22px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --paper: #22281b;
-          --paper-2: #1b2015;
-          --card: #2c3322;
-          --ink: #f2ead2;
-          --ink-soft: #cfc09c;
-          --leaf: #a5c07e;
-          --leaf-deep: #c3d9a0;
-          --moss: #87a860;
-          --gold: #eebd55;
-          --gold-deep: #eebd55;
-          --berry: #e08a6d;
-          --sky: #9dc2d6;
-          --line: #49543a;
-          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
-        }
       }
       * { box-sizing: border-box; }
       html { scroll-behavior: smooth; }
@@ -104,9 +87,6 @@
         background: linear-gradient(to bottom, #c8ebe7 0%, #d9edd6 38%, #e9f0cd 68%, var(--paper) 100%);
         text-align: center;
         padding: 72px 20px 0;
-      }
-      @media (prefers-color-scheme: dark) {
-        .hero { background: linear-gradient(to bottom, #bfdcd6 0%, #c9dcbd 38%, #d8dfae 68%, var(--paper) 100%); }
       }
       .hero::after {
         content: ""; position: absolute; inset: auto 0 0 0; height: 120px;
@@ -778,7 +758,6 @@
       @media (prefers-reduced-motion: reduce) { .secret-burst-img { animation: none; } }
 
       footer { margin-top: 84px; background: var(--leaf-deep); color: #f4efdb; text-align: center; padding: 40px 20px 46px; }
-      @media (prefers-color-scheme: dark) { footer { background: #171c11; } }
       footer .f-title { font-weight: 900; font-size: 1.15rem; margin: 0 0 6px; }
       footer p { margin: 4px 0; font-size: .88rem; font-weight: 700; opacity: .92; }
     </style>
@@ -1110,7 +1089,7 @@
             <img draggable="false" class="divider garland" src="assets/egg-divider.png" alt="" width="1080" height="94" loading="lazy"  oncontextmenu="return false" ondragstart="return false" />
           </div>
           <div class="card game-card">
-            <p class="lead">制限時間は30秒！村のあちこちに現れる、<br />たまご・羽根・お花をタップして集めよう。<br />レアな金のたまごは30点。4人が応援してくれるよ。<br />たまに作者もひょっこり出てくるよ。</p>
+            <p class="lead">制限時間は30秒！村のあちこちに現れる、たまご・羽根・お花をタップして集めよう。レアな金のたまごは30点。4人が応援してくれるよ。たまに作者もひょっこり出てくるよ。</p>
             <div class="hud" aria-label="ゲームの状況">
               <span class="hud-item">スコア <strong id="g-score">0</strong></span>
               <span class="hud-item">残り時間 <strong id="g-time">30.0</strong>秒</span>
