@@ -895,7 +895,7 @@
          full-screen burst effect at the moment the secret unlocks. */
       .reward-dl { margin-top: 10px; }
       .reward.locked .reward-dl { display: none; }
-      /* Reward scenery images (festival street, pixel village, secret scenery)
+      /* Reward scenery images (dot festival, key visual, secret scenery)
          become saveable once their reward is open. */
       .reward.open .reward-body img.downloadable { -webkit-user-drag: auto; user-drag: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
       /* secret reward (200): real name/images/link are not in the DOM until unlocked (JS inserts them) */
@@ -1377,23 +1377,23 @@
                 </div>
               </div>
               <div class="reward locked" data-threshold="50">
-                <h4>祭りの通り</h4>
+                <h4>ドット絵の祭り</h4>
                 <p class="need">累計50個で解放</p>
                 <p class="lock-note">まだ開いていません</p>
                 <div class="reward-body">
-                  <img class="downloadable" src="assets/world-festival.webp" alt="でっかい卵祭りのにぎわい。花のアーチと屋台の通り" width="1599" height="900" loading="lazy" />
-                  <p>でっかい卵祭りの通り。花のアーチと屋台が並び、村のみんなでにぎわっているよ。</p>
-                  <a class="btn btn-primary reward-dl" href="assets/world-festival.webp" download="kiwi-festival.webp">画像をダウンロード</a>
+                  <img class="downloadable" src="assets/bonus1.png" alt="ドット絵で描かれたでっかい卵祭りの通り。花のアーチと屋台の間に村人たちが集まっている" width="1672" height="941" loading="lazy" />
+                  <p>ドット絵で描かれた祭りの通り。花のアーチと屋台が並び、村のみんなでにぎわっているよ。</p>
+                  <a class="btn btn-primary reward-dl" href="assets/bonus1.png" download="kiwi-festival-dot.png">画像をダウンロード</a>
                 </div>
               </div>
               <div class="reward locked" data-threshold="100">
-                <h4>ドット絵のキーウィ村</h4>
+                <h4>水彩の祭りの通り</h4>
                 <p class="need">累計100個で解放</p>
                 <p class="lock-note">まだ開いていません</p>
                 <div class="reward-body">
-                  <img class="downloadable" src="assets/pixel-arch.png" alt="ドット絵。花とリボンで飾られた祭りのアーチの通り。卵の飾りの下に村人たちが集まっている" width="1672" height="941" loading="lazy" />
-                  <p>祭りのアーチの通り。ドット絵で描かれた、にぎやかなキーウィ村だよ。</p>
-                  <a class="btn btn-primary reward-dl" href="assets/pixel-arch.png" download="kiwi-village-pixel.png">画像をダウンロード</a>
+                  <img class="downloadable" src="assets/bonus2.png" alt="水彩で描かれたでっかい卵祭りの通り。花のアーチの上に巨大卵がのり、屋台の間に村人たちが集まっている" width="2096" height="1184" loading="lazy" />
+                  <p>水彩で描かれた祭りの通り。花のアーチの上に巨大卵がのり、屋台と花に囲まれて村のみんなでにぎわっているよ。</p>
+                  <a class="btn btn-primary reward-dl" href="assets/bonus2.png" download="kiwi-festival-watercolor.png">画像をダウンロード</a>
                 </div>
               </div>
               <div class="reward locked secret" data-threshold="200">
@@ -2677,8 +2677,8 @@
       // Prevents save via right-click, long-press (contextmenu / touch-callout)
       // and drag. Applies to existing images and images inserted later
       // (secret reward, lightbox).
-      // Exception: reward scenery images marked .downloadable (festival street,
-      // pixel village, secret scenery) may be saved once their reward card is
+      // Exception: reward scenery images marked .downloadable (dot festival,
+      // key visual, secret scenery) may be saved once their reward card is
       // open; while locked they stay protected like everything else. The
       // villager in the secret-unlock burst has no .downloadable class, so it
       // stays protected and is never a downloadable reward.
