@@ -76,24 +76,26 @@
       /* スマホではヘッダーを1行・約60pxに収める：
          タイトル（小・左）／ナビ（横スクロール）／BGMボタン（小・右） */
       @media (max-width: 680px) {
+        /* ヘッダー全体（下の破線ボーダー込み）でも60px以内に収める */
+        .nav { max-height: 56px; overflow: hidden; }
         .nav .wrap {
           display: flex; flex-wrap: nowrap; align-items: center;
-          gap: 4px; height: 58px; max-height: 58px;
-          padding: 0 8px; justify-content: flex-start;
+          gap: 3px; height: 54px; max-height: 54px;
+          padding: 0 6px; justify-content: flex-start;
           overflow: hidden;
         }
-        /* タイトルは全文を必ず見せる：縮めず、省略記号も付けない。
-           足りない幅は右のナビ（横スクロール領域）を縮めて吸収する */
+        /* タイトルは小さく固定し、全文を必ず見せる：縮めず、省略記号も付けない。
+           足りない幅は真ん中のナビ（横スクロール領域）を縮めて吸収する */
         .nav a.top-link {
           flex: 0 0 auto; min-width: max-content; order: 1;
           justify-content: flex-start; text-align: left;
-          font-size: .8rem; letter-spacing: 0; line-height: 1.2;
-          padding: 4px 2px; min-height: 32px; height: 32px;
+          font-size: .76rem; letter-spacing: 0; line-height: 1.2;
+          padding: 3px 1px; min-height: 30px; height: 30px;
           white-space: nowrap; overflow: visible; text-overflow: clip;
         }
         .nav-links {
           display: flex; order: 2; flex: 1 1 0; min-width: 0;
-          align-items: center; gap: 1px; height: 58px;
+          align-items: center; gap: 1px; height: 54px;
           overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none; -ms-overflow-style: none;
@@ -103,16 +105,17 @@
         .nav-links::-webkit-scrollbar { display: none; }
         .nav-links a {
           flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal;
-          padding: 4px 5px; font-size: .72rem; min-height: 30px; height: 30px;
+          padding: 3px 5px; font-size: .7rem; min-height: 28px; height: 28px;
           line-height: 1.2; border-radius: 999px;
         }
+        /* BGMボタンも小さく固定（全体の button 最小44pxルールより優先する） */
         .nav .bgm-toggle {
           order: 3; flex: 0 0 auto; margin-left: 0;
-          min-height: 32px; height: 32px; max-height: 32px;
-          padding: 3px 8px 3px 6px;
-          font-size: .72rem; gap: 3px; white-space: nowrap;
+          min-height: 30px; height: 30px; max-height: 30px;
+          padding: 2px 7px 2px 5px;
+          font-size: .7rem; gap: 3px; white-space: nowrap;
         }
-        .nav .bgm-toggle svg { width: 14px; height: 14px; }
+        .nav .bgm-toggle svg { width: 13px; height: 13px; }
         .hero { padding-top: 32px; }
       }
 
@@ -1228,10 +1231,10 @@
                   </figure>
                   <p class="share-label">結果を共有する</p>
                   <div class="share-btns">
-                    <a class="btn btn-x" id="share-x" href="#" target="_blank" rel="noopener noreferrer">
+                    <button class="btn btn-x" type="button" id="share-x">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2.6h3.4l-7.4 8.5 8.7 11.5h-6.8l-5.3-7-6.1 7H2l7.9-9.1L1.5 2.6h7l4.8 6.3 5.6-6.3zm-1.2 17.9h1.9L7.1 4.5H5.1l12.6 16z" fill="currentColor"/></svg>
                       Xでポスト
-                    </a>
+                    </button>
                     <button class="btn btn-ghost" type="button" id="share-native">画像つきで共有</button>
                     <button class="btn btn-ghost" type="button" id="share-save">画像を保存</button>
                   </div>
@@ -1618,8 +1621,8 @@
         }
         // ---- result image (design 2): plaza scenery background, cream card,
         //      score, item art + counts, most-tapped author dot, #消えたま + URL.
-        //      Drawn on a 1200x675 canvas. Flower / feather reuse the mini-game
-        //      SVG art; the author reuses the mini-game sprite sheet. ----
+        //      Drawn on a 1200x675 canvas. Flower / feather are drawn directly
+        //      on the canvas; the author reuses the mini-game sprite sheet. ----
         var shareSaveBtn = document.getElementById("share-save");
         var resultImageBlob = null;
         var resultImageFile = null;
@@ -1664,8 +1667,56 @@
             img.src = src;
           });
         }
-        function svgShareImg(svg) {
-          return loadShareImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+        // Flower and feather are drawn straight onto the canvas (same shapes
+        // and colors as the mini-game's SVG icons). Loading them as SVG
+        // images was unreliable — they silently came out blank in the
+        // generated result image on some phones.
+        function drawShareFlower(ctx, cx, cy, s) {
+          // s = full size of the icon box; artwork mirrors the 64x64 SVG
+          var k = s / 64;
+          var petals = [
+            [32, 20, "#e78aa5"], [20, 30, "#e78aa5"], [44, 30, "#e78aa5"],
+            [25, 42, "#f2a9c0"], [39, 42, "#f2a9c0"]
+          ];
+          ctx.save();
+          petals.forEach(function (p) {
+            ctx.beginPath();
+            ctx.arc(cx + (p[0] - 32) * k, cy + (p[1] - 32) * k, 8 * k, 0, Math.PI * 2);
+            ctx.fillStyle = p[2];
+            ctx.fill();
+          });
+          ctx.beginPath();
+          ctx.arc(cx + (32 - 32) * k, cy + (31 - 32) * k, 6.5 * k, 0, Math.PI * 2);
+          ctx.fillStyle = "#f4d35e";
+          ctx.fill();
+          ctx.restore();
+        }
+        function drawShareFeather(ctx, cx, cy, s) {
+          var k = s / 64;
+          ctx.save();
+          ctx.translate(cx - 32 * k, cy - 32 * k);
+          ctx.scale(k, k);
+          ctx.beginPath();
+          // feather body (same outline as the mini-game SVG icon)
+          ctx.moveTo(46, 8);
+          ctx.bezierCurveTo(30, 12, 16, 26, 14, 46);
+          ctx.lineTo(12, 56);
+          ctx.lineTo(18, 50);
+          ctx.bezierCurveTo(38, 48, 48, 30, 46, 8);
+          ctx.closePath();
+          ctx.fillStyle = "#9dc2d6";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#5d84a0";
+          ctx.stroke();
+          // center shaft
+          ctx.beginPath();
+          ctx.moveTo(18, 48);
+          ctx.bezierCurveTo(26, 36, 34, 26, 44, 16);
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = "#5d84a0";
+          ctx.stroke();
+          ctx.restore();
         }
         function rrPath(ctx, x, y, w, h, r) {
           ctx.beginPath();
@@ -1806,12 +1857,10 @@
           var top = topAuthorInfo();
           var jobs = [
             loadShareImg("assets/world-plaza.webp"),
-            svgShareImg(FLOWER),
-            svgShareImg(FEATHER),
             top ? loadShareImg(top.src) : Promise.resolve(null)
           ];
           resultImagePromise = Promise.all(jobs).then(function (imgs) {
-            var bg = imgs[0], flowerImg = imgs[1], featherImg = imgs[2], authorImg = imgs[3];
+            var bg = imgs[0], authorImg = imgs[1];
             var W = 1200, H = 675;
             var cv = document.createElement("canvas");
             cv.width = W; cv.height = H;
@@ -1925,8 +1974,8 @@
             // items row: each item inside a round scalloped frame
             var items = [
               { label: "たまご", n: counts.egg || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, false); } },
-              { label: "お花", n: counts.flower || 0, draw: function (x, y) { if (flowerImg) ctx.drawImage(flowerImg, x - 52, y - 52, 104, 104); } },
-              { label: "羽根", n: counts.feather || 0, draw: function (x, y) { if (featherImg) ctx.drawImage(featherImg, x - 52, y - 52, 104, 104); } },
+              { label: "お花", n: counts.flower || 0, draw: function (x, y) { drawShareFlower(ctx, x, y, 104); } },
+              { label: "羽根", n: counts.feather || 0, draw: function (x, y) { drawShareFeather(ctx, x, y, 104); } },
               { label: "金のたまご", n: counts.gold || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, true); } }
             ];
             var frameY = 372, frameR = 86;
@@ -1941,28 +1990,32 @@
               ctx.font = "900 38px " + FONT;
               ctx.fillText("×" + it.n, x, frameY + frameR + 76);
             });
-            // most-tapped author on the right (dot art from the mini-game sprite sheet)
+            // most-tapped author on the right (dot art from the mini-game
+            // sprite sheet). The whole author block is only drawn when an
+            // author was actually tapped (count >= 1); at x0 it stays out.
             var authorX = 1032;
-            if (top && authorImg) {
-              var sprSize = 128;
-              var sw = authorImg.naturalWidth / 3, sh = authorImg.naturalHeight / 4;
-              ctx.save();
-              ctx.imageSmoothingEnabled = false;
-              ctx.drawImage(authorImg, sw, 0, sw, sh, authorX - sprSize / 2, 268, sprSize, sprSize);
-              ctx.restore();
-              drawSparkle(ctx, authorX - 74, 300, 11, "#ffd94d");
-              drawSparkle(ctx, authorX + 76, 348, 9, "#ffd94d");
+            if (top) {
+              if (authorImg) {
+                var sprSize = 128;
+                var sw = authorImg.naturalWidth / 3, sh = authorImg.naturalHeight / 4;
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(authorImg, sw, 0, sw, sh, authorX - sprSize / 2, 268, sprSize, sprSize);
+                ctx.restore();
+                drawSparkle(ctx, authorX - 74, 300, 11, "#ffd94d");
+                drawSparkle(ctx, authorX + 76, 348, 9, "#ffd94d");
+              }
+              ctx.fillStyle = "rgba(238,228,248,.9)";
+              ctx.beginPath();
+              ctx.ellipse(authorX, 448, 96, 36, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = "#46351f";
+              ctx.font = "900 23px " + FONT;
+              ctx.fillText("一番タップした作者", authorX, 448);
+              ctx.fillStyle = "#bf5233";
+              ctx.font = "900 42px " + FONT;
+              ctx.fillText("作者 ×" + top.count, authorX, 512);
             }
-            ctx.fillStyle = "rgba(238,228,248,.9)";
-            ctx.beginPath();
-            ctx.ellipse(authorX, 448, 96, 36, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#46351f";
-            ctx.font = "900 23px " + FONT;
-            ctx.fillText("一番タップした作者", authorX, 448);
-            ctx.fillStyle = "#bf5233";
-            ctx.font = "900 42px " + FONT;
-            ctx.fillText("作者 ×" + (top ? top.count : 0), authorX, 512);
             // footer: dotted line with a small bow, then hashtag + URL
             ctx.save();
             ctx.strokeStyle = "#e88aa5";
@@ -2028,6 +2081,25 @@
                 saveResultImage();
               } else {
                 copyShareText(text);
+              }
+            });
+          });
+        }
+        // X button: open the share sheet WITH the result image file attached
+        // (Web Share API), so the post carries the result image itself instead
+        // of the site's OGP card. Where file sharing is unavailable, save the
+        // image and tell the player to attach it to their post manually.
+        if (shareX) {
+          shareX.addEventListener("click", function () {
+            var text = buildShareText();
+            generateResultImage().then(function (file) {
+              if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], text: text })
+                  .catch(function (err) {
+                    if (err && err.name !== "AbortError") saveResultImage();
+                  });
+              } else {
+                saveResultImage();
               }
             });
           });
@@ -2300,7 +2372,6 @@
             resultTally.innerHTML = tallyHTML;
             resultTally.hidden = false;
           }
-          if (shareX) shareX.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText());
           if (shareNote) shareNote.textContent = "";
           if (shareArea) shareArea.hidden = false;
           // Pre-generate the result image now so the share tap can attach it
