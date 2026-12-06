@@ -1161,7 +1161,8 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2.6h3.4l-7.4 8.5 8.7 11.5h-6.8l-5.3-7-6.1 7H2l7.9-9.1L1.5 2.6h7l4.8 6.3 5.6-6.3zm-1.2 17.9h1.9L7.1 4.5H5.1l12.6 16z" fill="currentColor"/></svg>
                       Xでポスト
                     </a>
-                    <button class="btn btn-ghost" type="button" id="share-native">共有する</button>
+                    <button class="btn btn-ghost" type="button" id="share-native">画像つきで共有</button>
+                    <button class="btn btn-ghost" type="button" id="share-save">画像を保存</button>
                   </div>
                   <p class="share-note" id="share-note" role="status"></p>
                 </div>
@@ -1524,8 +1525,7 @@
         var shareNote = document.getElementById("share-note");
         var SITE_URL = "https://ata-chan.github.io/kiwi/";
         function buildShareText() {
-          return "『消えた巨大卵のゆくえ』のミニゲーム「卵をさがそう」で、スコア" + score + "点・" + count + "個集めたよ！🥚✨\n" +
-            SITE_URL + "\n#消えたま";
+          return "#消えたま ミニゲームであそんだよ！\n" + SITE_URL;
         }
         function copyShareText(text) {
           function done() { if (shareNote) shareNote.textContent = "共有文をコピーしました。"; }
@@ -1545,18 +1545,241 @@
             navigator.clipboard.writeText(text).then(done, fallback);
           } else { fallback(); }
         }
+        // ---- result image (design 2): plaza scenery background, cream card,
+        //      score, item art + counts, most-tapped author dot, #消えたま + URL.
+        //      Drawn on a 1200x675 canvas. Flower / feather reuse the mini-game
+        //      SVG art; the author reuses the mini-game sprite sheet. ----
+        var shareSaveBtn = document.getElementById("share-save");
+        var resultImageBlob = null;
+        var resultImageFile = null;
+        var resultImagePromise = null;
+        var AUTHOR_KINDS = [
+          { kind: "author-pencil", name: "えんぴつの作者", src: "assets/mini-author-pencil.png" },
+          { kind: "author-knife", name: "ナイフの作者", src: "assets/mini-author-knife.png" },
+          { kind: "author-witch", name: "魔女の作者", src: "assets/mini-author-witch.png" }
+        ];
+        function topAuthorInfo() {
+          var top = null;
+          AUTHOR_KINDS.forEach(function (a) {
+            var c = counts[a.kind] || 0;
+            if (c > 0 && (!top || c > top.count)) {
+              top = { kind: a.kind, name: a.name, src: a.src, count: c };
+            }
+          });
+          return top;
+        }
+        function loadShareImg(src) {
+          return new Promise(function (resolve) {
+            var img = new Image();
+            img.onload = function () { resolve(img); };
+            img.onerror = function () { resolve(null); };
+            img.src = src;
+          });
+        }
+        function svgShareImg(svg) {
+          return loadShareImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+        }
+        function rrPath(ctx, x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.arcTo(x + w, y, x + w, y + r, r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+          ctx.lineTo(x + r, y + h);
+          ctx.arcTo(x, y + h, x, y + h - r, r);
+          ctx.lineTo(x, y + r);
+          ctx.arcTo(x, y, x + r, y, r);
+          ctx.closePath();
+        }
+        function eggPath(ctx, cx, cy, w, h) {
+          var t = cy - h / 2, b = cy + h / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, t);
+          ctx.bezierCurveTo(cx + w * 0.38, t + h * 0.08, cx + w * 0.52, cy + h * 0.10, cx + w * 0.44, b - h * 0.16);
+          ctx.bezierCurveTo(cx + w * 0.38, b - h * 0.03, cx + w * 0.22, b, cx, b);
+          ctx.bezierCurveTo(cx - w * 0.22, b, cx - w * 0.38, b - h * 0.03, cx - w * 0.44, b - h * 0.16);
+          ctx.bezierCurveTo(cx - w * 0.52, cy + h * 0.10, cx - w * 0.38, t + h * 0.08, cx, t);
+          ctx.closePath();
+        }
+        function drawShareEgg(ctx, cx, cy, w, h, gold) {
+          ctx.save();
+          if (gold) { ctx.shadowColor = "rgba(223,163,44,.85)"; ctx.shadowBlur = 22; }
+          eggPath(ctx, cx, cy, w, h);
+          ctx.fillStyle = gold ? "#f7c948" : "#fff5d9";
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = gold ? "#d9a41f" : "#c3a574";
+          ctx.stroke();
+          ctx.fillStyle = gold ? "#fff3c4" : "#edd393";
+          [[-0.16, -0.14, 0.075], [0.15, 0.10, 0.09], [-0.05, 0.26, 0.06]].forEach(function (s) {
+            ctx.beginPath();
+            ctx.ellipse(cx + w * s[0], cy + h * s[1], w * s[2], w * s[2] * 0.85, 0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+        function generateResultImage() {
+          if (resultImagePromise) return resultImagePromise;
+          var top = topAuthorInfo();
+          var jobs = [
+            loadShareImg("assets/world-plaza.webp"),
+            svgShareImg(FLOWER),
+            svgShareImg(FEATHER),
+            top ? loadShareImg(top.src) : Promise.resolve(null)
+          ];
+          resultImagePromise = Promise.all(jobs).then(function (imgs) {
+            var bg = imgs[0], flowerImg = imgs[1], featherImg = imgs[2], authorImg = imgs[3];
+            var W = 1200, H = 675;
+            var cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            var ctx = cv.getContext("2d");
+            // background: plaza scenery (cover-crop), soft gradient fallback
+            if (bg) {
+              var scale = Math.max(W / bg.naturalWidth, H / bg.naturalHeight);
+              var dw = bg.naturalWidth * scale, dh = bg.naturalHeight * scale;
+              ctx.drawImage(bg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+            } else {
+              var grad = ctx.createLinearGradient(0, 0, 0, H);
+              grad.addColorStop(0, "#bfe0ea");
+              grad.addColorStop(0.45, "#cfe3ae");
+              grad.addColorStop(1, "#a8c686");
+              ctx.fillStyle = grad;
+              ctx.fillRect(0, 0, W, H);
+            }
+            ctx.fillStyle = "rgba(251,245,230,.18)";
+            ctx.fillRect(0, 0, W, H);
+            // cream card
+            var cx0 = 84, cy0 = 48, cw = W - 168, ch = H - 96;
+            ctx.save();
+            ctx.shadowColor = "rgba(90,66,20,.35)";
+            ctx.shadowBlur = 34;
+            ctx.shadowOffsetY = 10;
+            rrPath(ctx, cx0, cy0, cw, ch, 38);
+            ctx.fillStyle = "rgba(255,253,246,.97)";
+            ctx.fill();
+            ctx.restore();
+            rrPath(ctx, cx0, cy0, cw, ch, 38);
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#e2d3ae";
+            ctx.stroke();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            var FONT = '"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';
+            // heading
+            ctx.fillStyle = "#425c2f";
+            ctx.font = "900 37px " + FONT;
+            ctx.fillText("『消えた巨大卵のゆくえ』ミニゲーム結果", W / 2, cy0 + 56);
+            // score
+            ctx.fillStyle = "#46351f";
+            ctx.font = "900 62px " + FONT;
+            ctx.fillText("スコア " + score + "点", W / 2 - 130, cy0 + 128);
+            ctx.font = "900 34px " + FONT;
+            ctx.fillStyle = "#6d5a3e";
+            ctx.fillText("（" + count + "個集めたよ）", W / 2 + 205, cy0 + 134);
+            // items row: egg / flower / feather / gold egg with counts
+            var items = [
+              { label: "たまご", unit: "個", n: counts.egg || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, false); } },
+              { label: "お花", unit: "個", n: counts.flower || 0, draw: function (x, y) { if (flowerImg) ctx.drawImage(flowerImg, x - 52, y - 52, 104, 104); } },
+              { label: "羽根", unit: "枚", n: counts.feather || 0, draw: function (x, y) { if (featherImg) ctx.drawImage(featherImg, x - 52, y - 52, 104, 104); } },
+              { label: "金のたまご", unit: "個", n: counts.gold || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, true); } }
+            ];
+            var colW = 216, startX = W / 2 - colW * 1.5, artY = cy0 + 262;
+            items.forEach(function (it, i) {
+              var x = startX + colW * i;
+              it.draw(x, artY);
+              ctx.fillStyle = "#46351f";
+              ctx.font = "900 30px " + FONT;
+              ctx.fillText(it.label, x, artY + 84);
+              ctx.fillStyle = "#425c2f";
+              ctx.font = "900 40px " + FONT;
+              ctx.fillText(it.n + it.unit, x, artY + 128);
+            });
+            // most-tapped author (dot art from the mini-game sprite sheet)
+            var authorY = cy0 + 470;
+            if (top) {
+              var sprSize = 92;
+              var text = "一番タップした作者：" + top.name + "（" + top.count + "回タップ）";
+              ctx.font = "900 32px " + FONT;
+              var tw = ctx.measureText(text).width;
+              var totalW = sprSize + 16 + tw;
+              var sx = W / 2 - totalW / 2;
+              if (authorImg) {
+                var sw = authorImg.naturalWidth / 3, sh = authorImg.naturalHeight / 4;
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(authorImg, sw, 0, sw, sh, sx, authorY - sprSize / 2, sprSize, sprSize);
+                ctx.restore();
+              }
+              ctx.fillStyle = "#bf5233";
+              ctx.textAlign = "left";
+              ctx.fillText(text, sx + sprSize + 16, authorY + 2);
+              ctx.textAlign = "center";
+            } else {
+              ctx.fillStyle = "#6d5a3e";
+              ctx.font = "900 30px " + FONT;
+              ctx.fillText("作者はタップしなかったよ", W / 2, authorY);
+            }
+            // footer: hashtag + URL
+            ctx.fillStyle = "#425c2f";
+            ctx.font = "900 31px " + FONT;
+            ctx.fillText("#消えたま　" + SITE_URL, W / 2, cy0 + ch - 42);
+            return new Promise(function (resolve) {
+              if (cv.toBlob) {
+                cv.toBlob(function (blob) {
+                  if (blob) {
+                    resultImageBlob = blob;
+                    try { resultImageFile = new File([blob], "kieta-giant-egg-result.png", { type: "image/png" }); }
+                    catch (e) { resultImageFile = null; }
+                  }
+                  resolve(resultImageFile);
+                }, "image/png");
+              } else { resolve(null); }
+            });
+          }).catch(function () { return null; });
+          return resultImagePromise;
+        }
+        function saveResultImage() {
+          generateResultImage().then(function () {
+            if (!resultImageBlob) {
+              if (shareNote) shareNote.textContent = "画像を作れませんでした。";
+              return;
+            }
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(resultImageBlob);
+            a.download = "kieta-giant-egg-result.png";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+            if (shareNote) shareNote.textContent = "結果画像を保存しました。ポストに添付してね。";
+          });
+        }
         if (shareNativeBtn) {
           shareNativeBtn.addEventListener("click", function () {
             var text = buildShareText();
-            if (navigator.share) {
-              navigator.share({ title: "消えた巨大卵のゆくえ 公式サイト", text: text, url: SITE_URL })
-                .catch(function (err) {
-                  if (err && err.name !== "AbortError") copyShareText(text);
-                });
-            } else {
-              copyShareText(text);
-            }
+            generateResultImage().then(function (file) {
+              if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: "消えた巨大卵のゆくえ 公式サイト", text: text })
+                  .catch(function (err) {
+                    if (err && err.name !== "AbortError") saveResultImage();
+                  });
+              } else if (navigator.share) {
+                navigator.share({ title: "消えた巨大卵のゆくえ 公式サイト", text: text, url: SITE_URL })
+                  .catch(function (err) {
+                    if (err && err.name !== "AbortError") copyShareText(text);
+                  });
+              } else if (resultImageBlob) {
+                saveResultImage();
+              } else {
+                copyShareText(text);
+              }
+            });
           });
+        }
+        if (shareSaveBtn) {
+          shareSaveBtn.addEventListener("click", saveResultImage);
         }
         var scoreEl = document.getElementById("g-score");
         var timeEl = document.getElementById("g-time");
@@ -1813,18 +2036,7 @@
                 '<span class="tally-label">' + t.label + '</span>' +
                 '<span class="tally-count">' + c + unit + '</span></div>';
             });
-            var authorKinds = [
-              { kind: "author-pencil", name: "えんぴつの作者" },
-              { kind: "author-knife", name: "ナイフの作者" },
-              { kind: "author-witch", name: "魔女の作者" }
-            ];
-            var topAuthor = null;
-            authorKinds.forEach(function (a) {
-              var c = counts[a.kind] || 0;
-              if (c > 0 && (!topAuthor || c > topAuthor.count)) {
-                topAuthor = { kind: a.kind, name: a.name, count: c };
-              }
-            });
+            var topAuthor = topAuthorInfo();
             if (topAuthor) {
               tallyHTML += '<div class="tally-item tally-author"><span class="tally-art">' +
                 '<span class="tally-author-sprite ' + topAuthor.kind + '"></span></span>' +
@@ -1837,6 +2049,12 @@
           if (shareX) shareX.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText());
           if (shareNote) shareNote.textContent = "";
           if (shareArea) shareArea.hidden = false;
+          // Pre-generate the result image now so the share tap can attach it
+          // without waiting (and without losing the tap's user activation).
+          resultImageBlob = null;
+          resultImageFile = null;
+          resultImagePromise = null;
+          generateResultImage();
           overlay.hidden = false;
         }
         function tick() {
@@ -1856,6 +2074,9 @@
           countEl.textContent = "0";
           if (shareArea) shareArea.hidden = true;
           if (shareNote) shareNote.textContent = "";
+          resultImageBlob = null;
+          resultImageFile = null;
+          resultImagePromise = null;
           if (resultTally) { resultTally.hidden = true; resultTally.innerHTML = ""; }
           overlay.hidden = true;
           playing = true;
