@@ -412,7 +412,15 @@
       .timebar { max-width: 680px; height: 10px; margin: 0 auto; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
       .timebar-fill { height: 100%; width: 100%; background: var(--leaf); border-radius: 999px; transition: width .12s linear; }
       .timebar-fill.danger { background: var(--berry); }
-      .cheer-line { font-weight: 900; font-size: 1rem; min-height: 1.8em; margin: 10px auto 12px; color: var(--leaf-deep); max-width: 680px; }
+      /* Fixed at exactly two lines tall: cheer comments alternate between
+         one and two lines, and a 1-line box let the game field below jump
+         up and down each time the comment changed. 1-line comments are
+         centered in the reserved 2-line space. */
+      .cheer-line {
+        font-weight: 900; font-size: 1rem; line-height: 1.8; min-height: 3.6em;
+        margin: 10px auto 12px; color: var(--leaf-deep); max-width: 680px;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+      }
       @media (max-width: 680px) {
         .game-card { padding: 20px 12px 22px; }
         .hud { gap: 6px; margin: 10px auto 8px; }
@@ -588,19 +596,30 @@
       }
       @keyframes float-up { to { transform: translateY(-36px); opacity: 0; } }
       .field-overlay {
-        position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
-        align-items: center; justify-content: flex-start; gap: 12px; text-align: center;
+        position: absolute; inset: 0; z-index: 5; display: flex;
         padding: 20px; background: rgba(255, 253, 246, .9); color: #46351f;
         overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
       }
-      /* Center short content (start screen) without clipping the top when
-         content is taller than the field: auto margins collapse to 0 on
-         overflow, so the result can always be scrolled back to the top. */
-      .field-overlay > * { flex-shrink: 0; }
-      .field-overlay > :first-child { margin-top: auto; }
-      .field-overlay > :last-child { margin-bottom: auto; }
-      .field-overlay.is-result > :first-child { margin-top: 0; }
-      .field-overlay.is-result > :last-child { margin-bottom: 0; }
+      /* Centering lives on this single inner wrapper via margin:auto.
+         Short content (the start screen) is centered; when the content is
+         taller than the field (the result screen) the auto margins
+         collapse to 0, so the content starts at the very top and can
+         always be scrolled back to it. Putting auto margins on each
+         child (or justify-content:center) instead pushes the top edge
+         outside the scrollable area on desktop browsers, which made the
+         top of the result unreachable on PC. */
+      .field-overlay-inner {
+        margin: auto; width: 100%;
+        display: flex; flex-direction: column; align-items: center; gap: 12px;
+        text-align: center;
+      }
+      .field-overlay-inner > * { flex-shrink: 0; }
+      /* The result screen always starts flush with the top edge. */
+      .field-overlay.is-result .field-overlay-inner { margin-top: 0; }
+      /* Result order: the result image (share area) first, and the
+         "もう一度あそぶ" button last, below everything else. */
+      .field-overlay.is-result #share-area { order: 1; }
+      .field-overlay.is-result #game-start { order: 2; }
       /* On the result screen the generated image alone carries the score
          and the item breakdown, so the duplicate text / tally stay hidden. */
       .field-overlay.is-result #overlay-title,
@@ -610,7 +629,8 @@
       .overlay-title { margin: 0; font-size: 1.35rem; font-weight: 900; }
       .overlay-text { margin: 0; font-weight: 700; font-size: .95rem; line-height: 1.9; }
       @media (max-width: 480px) {
-        .field-overlay { padding: 12px; gap: 8px; }
+        .field-overlay { padding: 12px; }
+        .field-overlay-inner { gap: 8px; }
         .overlay-title { font-size: 1.18rem; }
         .overlay-text { font-size: .88rem; line-height: 1.7; }
       }
@@ -1262,6 +1282,7 @@
             <p class="cheer-line" id="cheer-line" role="status">4人が応援しているよ。「スタート」を押してね！</p>
             <div class="field" id="field">
               <div class="field-overlay" id="field-overlay">
+               <div class="field-overlay-inner">
                 <p class="overlay-title" id="overlay-title">30秒たまご集め</p>
                 <p class="overlay-text" id="overlay-text">現れたアイテムをタップして集めよう。<br />たまご 10点 ／ お花 15点 ／ 羽根 20点 ／ 金のたまご 30点</p>
                 <div class="result-tally" id="result-tally" hidden></div>
@@ -1279,6 +1300,7 @@
                   <p class="share-note" id="share-note" role="status"></p>
                 </div>
                 <button class="btn btn-primary" type="button" id="game-start">スタート</button>
+               </div>
               </div>
             </div>
             <div class="game-foot">
@@ -2381,26 +2403,10 @@
             "たまご " + (counts.egg || 0) + "個 ・ お花 " + (counts.flower || 0) + "個 ・ 羽根 " + (counts.feather || 0) + "枚 ・ 金のたまご " + (counts.gold || 0) + "個" +
             (counts.author ? "<br />作者を " + counts.author + "回タップして -" + (counts.author * 20) + "点" : "") + "<br />" + rankMessage();
           startBtn.textContent = "もう一度あそぶ";
-          if (resultTally) {
-            var tallyHTML = "";
-            TYPES.forEach(function (t) {
-              var c = counts[t.kind] || 0;
-              var unit = t.kind === "feather" ? "枚" : "個";
-              var art = t.kind === "gold" ? '<span class="css-egg gold-egg"></span>' : t.svg;
-              tallyHTML += '<div class="tally-item"><span class="tally-art">' + art + '</span>' +
-                '<span class="tally-label">' + t.label + '</span>' +
-                '<span class="tally-count">' + c + unit + '</span></div>';
-            });
-            var topAuthor = topAuthorInfo();
-            if (topAuthor) {
-              tallyHTML += '<div class="tally-item tally-author"><span class="tally-art">' +
-                '<span class="tally-author-sprite ' + topAuthor.kind + '"></span></span>' +
-                '<span class="tally-label">一番タップした作者</span>' +
-                '<span class="tally-count">作者 ×' + topAuthor.count + '</span></div>';
-            }
-            resultTally.innerHTML = tallyHTML;
-            resultTally.hidden = false;
-          }
+          // The result is confirmed from the generated image alone — it
+          // already carries the score and the item breakdown — so the
+          // tally cards are not shown on the result screen.
+          if (resultTally) { resultTally.hidden = true; resultTally.innerHTML = ""; }
           if (shareNote) shareNote.textContent = "";
           if (shareArea) shareArea.hidden = false;
           // Pre-generate the result image now so the share tap can attach it
@@ -2412,6 +2418,10 @@
           hideResultPreview();
           generateResultImage();
           overlay.hidden = false;
+          // Set after unhiding: scrollTop assigned while the overlay is
+          // display:none is discarded, so the result could open already
+          // scrolled down with its top unreachable. Now it opens at the top.
+          overlay.scrollTop = 0;
         }
         function tick() {
           var remain = Math.max(0, (endAt - Date.now()) / 1000);
