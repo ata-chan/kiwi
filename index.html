@@ -484,8 +484,10 @@
       }
       .field-item svg, .field-item img { width: 100%; height: 100%; object-fit: contain; animation: item-bob 1.1s ease-in-out infinite alternate; pointer-events: none; }
       .field-item .css-egg { width: 68%; height: 86%; margin: 0 auto; animation: item-bob 1.1s ease-in-out infinite alternate; pointer-events: none; }
-      .field-item.gold { background: rgba(253, 240, 205, .75); }
-      .field-item.gold svg, .field-item.gold img, .field-item.gold .css-egg { filter: drop-shadow(0 0 6px rgba(223, 163, 44, .95)); }
+      .field-item.gold {
+        background: radial-gradient(circle, rgba(255, 236, 170, .95) 0 55%, rgba(253, 240, 205, .55) 78%, rgba(253, 240, 205, 0) 100%);
+        box-shadow: 0 0 0 2px rgba(217, 164, 31, .85), 0 0 18px 6px rgba(247, 201, 72, .65);
+      }
       .field-item.leaving { opacity: 0; }
       .field-item:focus-visible { outline: 3px solid var(--gold-deep); outline-offset: 1px; }
       @keyframes item-pop { from { transform: scale(.35); } to { transform: scale(1); } }
@@ -559,11 +561,7 @@
       .tally-art { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; }
       .tally-art svg { width: 44px; height: 44px; }
       .tally-art .css-egg { width: 32px; height: 42px; }
-      .tally-art .css-egg.gold-egg {
-        border-color: #d9a41f;
-        background: radial-gradient(ellipse at 33% 35%, #fff3c4 0 11%, transparent 12%), radial-gradient(ellipse at 72% 68%, #fff3c4 0 13%, transparent 14%), #f7c948;
-        filter: drop-shadow(0 0 6px rgba(223, 163, 44, .8));
-      }
+      /* gold tally egg uses the shared .css-egg.gold-egg look above */
       .tally-label { font-weight: 900; font-size: .8rem; line-height: 1.5; }
       .tally-count { font-weight: 900; font-size: .95rem; color: var(--leaf-deep); }
       .tally-item.tally-author { border-color: var(--berry); background: rgba(255, 235, 225, .55); }
@@ -581,6 +579,7 @@
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
         .field-item, .field-item svg, .field-item img, .float-score, .author-bubble { animation: none; }
+        .css-egg.gold-egg::before, .css-egg.gold-egg::after { animation: none; }
         .float-score { opacity: 0; }
         .walk-lane, .walk-lane.playing { display: flex; align-items: flex-end; gap: 12px; overflow: visible; }
         .mini, .walk-lane.playing .mini { position: relative; animation: none; }
@@ -607,6 +606,36 @@
         border-radius: 52% 52% 48% 48% / 65% 65% 35% 35%;
         background: radial-gradient(ellipse at 33% 35%, #edd393 0 11%, transparent 12%), radial-gradient(ellipse at 72% 68%, #edd393 0 13%, transparent 14%), #fff5d9;
       }
+      /* golden egg: shared look for the mini-game field, the result tally and
+         anywhere else a gold egg appears — rich gold gradient, deep-gold spots,
+         a bright highlight, a warm glow and twinkling sparkles, so it can never
+         be mistaken for the plain cream egg */
+      .css-egg.gold-egg {
+        position: relative;
+        border-color: #b97e14;
+        background:
+          radial-gradient(ellipse at 32% 26%, rgba(255, 255, 255, .95) 0 9%, rgba(255, 255, 255, 0) 30%),
+          radial-gradient(ellipse at 33% 35%, #fff3c4 0 11%, transparent 12%),
+          radial-gradient(ellipse at 72% 68%, #c47f06 0 13%, transparent 14%),
+          radial-gradient(ellipse at 58% 42%, #e8a91c 0 8%, transparent 9%),
+          linear-gradient(155deg, #ffe066 0%, #f9cd45 42%, #f0ae14 74%, #d9940d 100%);
+        box-shadow:
+          inset 0 -8px 14px rgba(185, 126, 20, .38),
+          inset 0 6px 10px rgba(255, 255, 255, .55),
+          0 0 14px rgba(247, 201, 72, .95),
+          0 0 28px rgba(223, 163, 44, .5);
+      }
+      .css-egg.gold-egg::before,
+      .css-egg.gold-egg::after {
+        content: ""; position: absolute; z-index: 1; pointer-events: none;
+        background: #fffbe8;
+        clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+        filter: drop-shadow(0 0 4px rgba(255, 214, 64, .95));
+        animation: gold-twinkle 1.15s ease-in-out infinite alternate;
+      }
+      .css-egg.gold-egg::before { width: 34%; height: 27%; top: -7%; right: -9%; }
+      .css-egg.gold-egg::after { width: 22%; height: 17%; bottom: 6%; left: -8%; animation-delay: .55s; }
+      @keyframes gold-twinkle { from { transform: scale(.55) rotate(0deg); opacity: .45; } to { transform: scale(1.1) rotate(18deg); opacity: 1; } }
       .intro-egg { width: clamp(92px, 22vw, 132px); animation: intro-egg-in 1.05s cubic-bezier(.2, .8, .3, 1.15) both; }
       .intro-egg .css-egg { width: 100%; aspect-ratio: 10 / 13; filter: drop-shadow(0 0 22px rgba(238, 189, 85, .85)) drop-shadow(0 10px 14px rgba(90, 66, 20, .18)); animation: intro-egg-bob 1.7s ease-in-out .9s infinite; }
       @keyframes intro-egg-in { from { opacity: 0; transform: translateY(26px) scale(.72); } to { opacity: 1; transform: translateY(0) scale(1); } }
@@ -1426,7 +1455,7 @@
       (function () {
         var DURATION = 30;
         var EGG_NORMAL = '<span class="css-egg"></span>';
-        var EGG_GOLD = '<span class="css-egg"></span>';
+        var EGG_GOLD = '<span class="css-egg gold-egg"></span>';
         var FEATHER = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M46 8 C30 12 16 26 14 46 L12 56 L18 50 C38 48 48 30 46 8 Z" fill="#9dc2d6" stroke="#5d84a0" stroke-width="2"/><path d="M18 48 C26 36 34 26 44 16" stroke="#5d84a0" stroke-width="2.4" fill="none"/></svg>';
         var FLOWER = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="20" r="8" fill="#e78aa5"/><circle cx="20" cy="30" r="8" fill="#e78aa5"/><circle cx="44" cy="30" r="8" fill="#e78aa5"/><circle cx="25" cy="42" r="8" fill="#f2a9c0"/><circle cx="39" cy="42" r="8" fill="#f2a9c0"/><circle cx="32" cy="31" r="6.5" fill="#f4d35e"/></svg>';
         var TYPES = [
@@ -1602,22 +1631,115 @@
           ctx.bezierCurveTo(cx - w * 0.52, cy + h * 0.10, cx - w * 0.38, t + h * 0.08, cx, t);
           ctx.closePath();
         }
+        function drawSparkle(ctx, x, y, r, color) {
+          ctx.save();
+          ctx.fillStyle = color || "#fffbe8";
+          ctx.shadowColor = "rgba(255,214,64,.9)";
+          ctx.shadowBlur = r * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(x, y - r);
+          ctx.quadraticCurveTo(x + r * 0.16, y - r * 0.16, x + r, y);
+          ctx.quadraticCurveTo(x + r * 0.16, y + r * 0.16, x, y + r);
+          ctx.quadraticCurveTo(x - r * 0.16, y + r * 0.16, x - r, y);
+          ctx.quadraticCurveTo(x - r * 0.16, y - r * 0.16, x, y - r);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
         function drawShareEgg(ctx, cx, cy, w, h, gold) {
           ctx.save();
-          if (gold) { ctx.shadowColor = "rgba(223,163,44,.85)"; ctx.shadowBlur = 22; }
+          if (gold) {
+            // warm halo behind the gold egg so it glows against the frame
+            var halo = ctx.createRadialGradient(cx, cy, w * 0.1, cx, cy, w * 1.05);
+            halo.addColorStop(0, "rgba(255,222,89,.75)");
+            halo.addColorStop(0.55, "rgba(255,205,50,.32)");
+            halo.addColorStop(1, "rgba(255,205,50,0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(cx, cy, w * 1.05, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowColor = "rgba(223,163,44,.95)";
+            ctx.shadowBlur = 30;
+          }
           eggPath(ctx, cx, cy, w, h);
-          ctx.fillStyle = gold ? "#f7c948" : "#fff5d9";
+          if (gold) {
+            var gg = ctx.createLinearGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2);
+            gg.addColorStop(0, "#ffedb0");
+            gg.addColorStop(0.35, "#ffd94d");
+            gg.addColorStop(0.72, "#f5b81d");
+            gg.addColorStop(1, "#dd9408");
+            ctx.fillStyle = gg;
+          } else {
+            ctx.fillStyle = "#fff5d9";
+          }
           ctx.fill();
-          ctx.shadowBlur = 0;
+          if (gold) { ctx.fill(); ctx.shadowBlur = 0; }
+          // glossy highlight, clipped to the egg shape
+          ctx.save();
+          eggPath(ctx, cx, cy, w, h);
+          ctx.clip();
+          ctx.fillStyle = gold ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.5)";
+          ctx.beginPath();
+          ctx.ellipse(cx - w * 0.18, cy - h * 0.26, w * 0.16, h * 0.13, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          eggPath(ctx, cx, cy, w, h);
           ctx.lineWidth = 4;
-          ctx.strokeStyle = gold ? "#d9a41f" : "#c3a574";
+          ctx.strokeStyle = gold ? "#c07f06" : "#c3a574";
           ctx.stroke();
-          ctx.fillStyle = gold ? "#fff3c4" : "#edd393";
-          [[-0.16, -0.14, 0.075], [0.15, 0.10, 0.09], [-0.05, 0.26, 0.06]].forEach(function (s) {
+          var spots = [[-0.16, -0.14, 0.075], [0.15, 0.10, 0.09], [-0.05, 0.26, 0.06]];
+          spots.forEach(function (s, i) {
+            ctx.fillStyle = gold ? (i === 0 ? "#fff3c4" : "#d9940d") : "#edd393";
             ctx.beginPath();
             ctx.ellipse(cx + w * s[0], cy + h * s[1], w * s[2], w * s[2] * 0.85, 0, 0, Math.PI * 2);
             ctx.fill();
           });
+          ctx.restore();
+          if (gold) {
+            drawSparkle(ctx, cx + w * 0.58, cy - h * 0.42, w * 0.20);
+            drawSparkle(ctx, cx - w * 0.55, cy + h * 0.18, w * 0.13);
+          }
+        }
+        function drawBow(ctx, cx, cy, s, fill, stroke) {
+          ctx.save();
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = s * 0.09;
+          ctx.beginPath();
+          ctx.ellipse(cx - s * 0.52, cy, s * 0.52, s * 0.34, -0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(cx + s * 0.52, cy, s * 0.52, s * 0.34, 0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, s * 0.26, 0, Math.PI * 2);
+          ctx.fillStyle = fill;
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        function drawScallopFrame(ctx, cx, cy, r) {
+          ctx.save();
+          ctx.shadowColor = "rgba(160,125,60,.22)";
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = "#fffdf4";
+          ctx.fill();
+          ctx.restore();
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = "#eacf92";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
+          ctx.strokeStyle = "#f3e2b3";
+          ctx.lineWidth = 7;
+          ctx.setLineDash([0.5, 15]);
+          ctx.lineCap = "round";
+          ctx.stroke();
           ctx.restore();
         }
         function generateResultImage() {
@@ -1648,83 +1770,155 @@
               ctx.fillStyle = grad;
               ctx.fillRect(0, 0, W, H);
             }
-            ctx.fillStyle = "rgba(251,245,230,.18)";
+            ctx.fillStyle = "rgba(255,250,235,.38)";
             ctx.fillRect(0, 0, W, H);
-            // cream card
-            var cx0 = 84, cy0 = 48, cw = W - 168, ch = H - 96;
+            // picture-book cream card with a scalloped (bumpy) edge
+            var cx0 = 56, cy0 = 40, cw = W - 112, ch = H - 80;
             ctx.save();
             ctx.shadowColor = "rgba(90,66,20,.35)";
-            ctx.shadowBlur = 34;
-            ctx.shadowOffsetY = 10;
-            rrPath(ctx, cx0, cy0, cw, ch, 38);
-            ctx.fillStyle = "rgba(255,253,246,.97)";
+            ctx.shadowBlur = 30;
+            ctx.shadowOffsetY = 8;
+            ctx.fillStyle = "#fff6e0";
+            var sr = 17, sx, sy;
+            for (sx = cx0 + sr; sx <= cx0 + cw - sr + 1; sx += 34) {
+              ctx.beginPath(); ctx.arc(sx, cy0, sr, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(sx, cy0 + ch, sr, 0, Math.PI * 2); ctx.fill();
+            }
+            for (sy = cy0 + sr; sy <= cy0 + ch - sr + 1; sy += 34) {
+              ctx.beginPath(); ctx.arc(cx0, sy, sr, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(cx0 + cw, sy, sr, 0, Math.PI * 2); ctx.fill();
+            }
+            rrPath(ctx, cx0, cy0, cw, ch, 44);
             ctx.fill();
             ctx.restore();
-            rrPath(ctx, cx0, cy0, cw, ch, 38);
-            ctx.lineWidth = 4;
-            ctx.strokeStyle = "#e2d3ae";
+            rrPath(ctx, cx0 + 11, cy0 + 11, cw - 22, ch - 22, 36);
+            ctx.fillStyle = "#fffdf6";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#f0dcae";
             ctx.stroke();
+            // scattered petals on the card
+            [["#f6c6d8", 120, 130], ["#f9dfa8", 1085, 120], ["#f6c6d8", 1095, 300], ["#cfe0b8", 105, 320], ["#f9dfa8", 90, 520], ["#f6c6d8", 1110, 520]].forEach(function (p) {
+              ctx.fillStyle = p[0];
+              ctx.beginPath();
+              ctx.ellipse(p[1], p[2], 9, 6, 0.6, 0, Math.PI * 2);
+              ctx.fill();
+            });
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             var FONT = '"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif';
-            // heading
-            ctx.fillStyle = "#425c2f";
-            ctx.font = "900 37px " + FONT;
-            ctx.fillText("『消えた巨大卵のゆくえ』ミニゲーム結果", W / 2, cy0 + 56);
-            // score
-            ctx.fillStyle = "#46351f";
-            ctx.font = "900 62px " + FONT;
-            ctx.fillText("スコア " + score + "点", W / 2 - 130, cy0 + 128);
-            ctx.font = "900 34px " + FONT;
-            ctx.fillStyle = "#6d5a3e";
-            ctx.fillText("（" + count + "個集めたよ）", W / 2 + 205, cy0 + 134);
-            // items row: egg / flower / feather / gold egg with counts
+            // title plaque with a pink bow on top
+            rrPath(ctx, W / 2 - 235, cy0 + 30, 470, 76, 38);
+            ctx.fillStyle = "#fffdf6";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#eacf92";
+            ctx.stroke();
+            ctx.fillStyle = "#5a4632";
+            ctx.font = "900 45px " + FONT;
+            ctx.fillText("ミニゲーム結果", W / 2, cy0 + 70);
+            drawBow(ctx, W / 2, cy0 + 22, 34, "#f7a8bc", "#d96b8f");
+            // pink ribbon with the score
+            var ribY = 158, ribH = 84, ribX = 168, ribW = W - 336;
+            ctx.save();
+            ctx.fillStyle = "#e87d9c";
+            ctx.beginPath();
+            ctx.moveTo(96, ribY + 14); ctx.lineTo(ribX + 6, ribY + 10); ctx.lineTo(ribX + 6, ribY + ribH - 10); ctx.lineTo(96, ribY + ribH - 14); ctx.lineTo(122, ribY + ribH / 2);
+            ctx.closePath(); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(W - 96, ribY + 14); ctx.lineTo(W - ribX - 6, ribY + 10); ctx.lineTo(W - ribX - 6, ribY + ribH - 10); ctx.lineTo(W - 96, ribY + ribH - 14); ctx.lineTo(W - 122, ribY + ribH / 2);
+            ctx.closePath(); ctx.fill();
+            var ribGrad = ctx.createLinearGradient(0, ribY, 0, ribY + ribH);
+            ribGrad.addColorStop(0, "#f9bccb");
+            ribGrad.addColorStop(0.5, "#f49bb8");
+            ribGrad.addColorStop(1, "#ef8cab");
+            rrPath(ctx, ribX, ribY, ribW, ribH, 14);
+            ctx.fillStyle = ribGrad;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,.85)";
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([9, 7]);
+            rrPath(ctx, ribX + 9, ribY + 9, ribW - 18, ribH - 18, 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+            drawSparkle(ctx, ribX + 52, ribY + ribH / 2, 17, "#fffbe8");
+            drawSparkle(ctx, ribX + ribW - 52, ribY + ribH / 2, 13, "#fffbe8");
+            // score text: small label, big number, small unit
+            var scoreStr = String(score);
+            ctx.fillStyle = "#8c3524";
+            ctx.font = "900 44px " + FONT;
+            var wA = ctx.measureText("スコア ").width;
+            ctx.font = "900 82px " + FONT;
+            var wB = ctx.measureText(scoreStr).width;
+            ctx.font = "900 44px " + FONT;
+            var wC = ctx.measureText("点").width;
+            var scoreX = W / 2 - (wA + wB + wC) / 2;
+            var scoreMidY = ribY + ribH / 2 + 2;
+            ctx.textAlign = "left";
+            ctx.font = "900 44px " + FONT;
+            ctx.fillText("スコア ", scoreX, scoreMidY);
+            ctx.font = "900 82px " + FONT;
+            ctx.fillText(scoreStr, scoreX + wA, scoreMidY);
+            ctx.font = "900 44px " + FONT;
+            ctx.fillText("点", scoreX + wA + wB, scoreMidY);
+            ctx.textAlign = "center";
+            // items row: each item inside a round scalloped frame
             var items = [
-              { label: "たまご", unit: "個", n: counts.egg || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, false); } },
-              { label: "お花", unit: "個", n: counts.flower || 0, draw: function (x, y) { if (flowerImg) ctx.drawImage(flowerImg, x - 52, y - 52, 104, 104); } },
-              { label: "羽根", unit: "枚", n: counts.feather || 0, draw: function (x, y) { if (featherImg) ctx.drawImage(featherImg, x - 52, y - 52, 104, 104); } },
-              { label: "金のたまご", unit: "個", n: counts.gold || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, true); } }
+              { label: "たまご", n: counts.egg || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, false); } },
+              { label: "お花", n: counts.flower || 0, draw: function (x, y) { if (flowerImg) ctx.drawImage(flowerImg, x - 52, y - 52, 104, 104); } },
+              { label: "羽根", n: counts.feather || 0, draw: function (x, y) { if (featherImg) ctx.drawImage(featherImg, x - 52, y - 52, 104, 104); } },
+              { label: "金のたまご", n: counts.gold || 0, draw: function (x, y) { drawShareEgg(ctx, x, y, 74, 96, true); } }
             ];
-            var colW = 216, startX = W / 2 - colW * 1.5, artY = cy0 + 262;
+            var frameY = 372, frameR = 86;
             items.forEach(function (it, i) {
-              var x = startX + colW * i;
-              it.draw(x, artY);
+              var x = 196 + 208 * i;
+              drawScallopFrame(ctx, x, frameY, frameR);
+              it.draw(x, frameY);
               ctx.fillStyle = "#46351f";
-              ctx.font = "900 30px " + FONT;
-              ctx.fillText(it.label, x, artY + 84);
+              ctx.font = "900 29px " + FONT;
+              ctx.fillText(it.label, x, frameY + frameR + 34);
               ctx.fillStyle = "#425c2f";
-              ctx.font = "900 40px " + FONT;
-              ctx.fillText(it.n + it.unit, x, artY + 128);
+              ctx.font = "900 38px " + FONT;
+              ctx.fillText("×" + it.n, x, frameY + frameR + 76);
             });
-            // most-tapped author (dot art from the mini-game sprite sheet)
-            var authorY = cy0 + 470;
-            if (top) {
-              var sprSize = 92;
-              var text = "一番タップした作者：" + top.name + "（" + top.count + "回タップ）";
-              ctx.font = "900 32px " + FONT;
-              var tw = ctx.measureText(text).width;
-              var totalW = sprSize + 16 + tw;
-              var sx = W / 2 - totalW / 2;
-              if (authorImg) {
-                var sw = authorImg.naturalWidth / 3, sh = authorImg.naturalHeight / 4;
-                ctx.save();
-                ctx.imageSmoothingEnabled = false;
-                ctx.drawImage(authorImg, sw, 0, sw, sh, sx, authorY - sprSize / 2, sprSize, sprSize);
-                ctx.restore();
-              }
-              ctx.fillStyle = "#bf5233";
-              ctx.textAlign = "left";
-              ctx.fillText(text, sx + sprSize + 16, authorY + 2);
-              ctx.textAlign = "center";
-            } else {
-              ctx.fillStyle = "#6d5a3e";
-              ctx.font = "900 30px " + FONT;
-              ctx.fillText("作者はタップしなかったよ", W / 2, authorY);
+            // most-tapped author on the right (dot art from the mini-game sprite sheet)
+            var authorX = 1032;
+            if (top && authorImg) {
+              var sprSize = 128;
+              var sw = authorImg.naturalWidth / 3, sh = authorImg.naturalHeight / 4;
+              ctx.save();
+              ctx.imageSmoothingEnabled = false;
+              ctx.drawImage(authorImg, sw, 0, sw, sh, authorX - sprSize / 2, 268, sprSize, sprSize);
+              ctx.restore();
+              drawSparkle(ctx, authorX - 74, 300, 11, "#ffd94d");
+              drawSparkle(ctx, authorX + 76, 348, 9, "#ffd94d");
             }
-            // footer: hashtag + URL
+            ctx.fillStyle = "rgba(238,228,248,.9)";
+            ctx.beginPath();
+            ctx.ellipse(authorX, 448, 96, 36, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#46351f";
+            ctx.font = "900 23px " + FONT;
+            ctx.fillText("一番タップした作者", authorX, 448);
+            ctx.fillStyle = "#bf5233";
+            ctx.font = "900 42px " + FONT;
+            ctx.fillText("作者 ×" + (top ? top.count : 0), authorX, 512);
+            // footer: dotted line with a small bow, then hashtag + URL
+            ctx.save();
+            ctx.strokeStyle = "#e88aa5";
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+            ctx.setLineDash([0.5, 14]);
+            ctx.beginPath();
+            ctx.moveTo(150, 580);
+            ctx.lineTo(1050, 580);
+            ctx.stroke();
+            ctx.restore();
+            drawBow(ctx, 196, 580, 17, "#f7a8bc", "#d96b8f");
             ctx.fillStyle = "#425c2f";
-            ctx.font = "900 31px " + FONT;
-            ctx.fillText("#消えたま　" + SITE_URL, W / 2, cy0 + ch - 42);
+            ctx.font = "900 30px " + FONT;
+            ctx.fillText("#消えたま　" + SITE_URL.replace(/^https?:\/\//, "").replace(/\/$/, ""), W / 2, 618);
             return new Promise(function (resolve) {
               if (cv.toBlob) {
                 cv.toBlob(function (blob) {
@@ -2040,8 +2234,8 @@
             if (topAuthor) {
               tallyHTML += '<div class="tally-item tally-author"><span class="tally-art">' +
                 '<span class="tally-author-sprite ' + topAuthor.kind + '"></span></span>' +
-                '<span class="tally-label">一番タップした作者<br />' + topAuthor.name + '</span>' +
-                '<span class="tally-count">' + topAuthor.count + '回タップ</span></div>';
+                '<span class="tally-label">一番タップした作者</span>' +
+                '<span class="tally-count">作者 ×' + topAuthor.count + '</span></div>';
             }
             resultTally.innerHTML = tallyHTML;
             resultTally.hidden = false;
