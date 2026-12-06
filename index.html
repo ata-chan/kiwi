@@ -116,6 +116,9 @@
           font-size: .7rem; gap: 3px; white-space: nowrap;
         }
         .nav .bgm-toggle svg { width: 13px; height: 13px; }
+        .nav .bgm-icon { width: 16px; height: 16px; margin-right: 1px; }
+        .nav .bgm-badge { width: 11px; height: 11px; right: -5px; bottom: -4px; font-size: 8px; border-width: 1px; }
+        .nav .bgm-toggle[aria-pressed="true"] .bgm-badge::before { font-size: 7px; }
         .hero { padding-top: 32px; }
       }
 
@@ -280,9 +283,23 @@
         font-family: inherit; font-weight: 900; font-size: .82rem;
         cursor: pointer;
       }
-      .bgm-toggle svg { width: 17px; height: 17px; flex: none; }
+      .bgm-toggle svg { width: 17px; height: 17px; flex: none; display: block; }
+      /* ♬の右下に重ねる状態バッジ：オフ＝赤丸に白い×、オン＝白丸に緑の○。
+         文字の「オン／オフ」と合わせ、ひと目で状態が分かるようにする */
+      .bgm-icon { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 2px; }
+      .bgm-badge {
+        position: absolute; right: -6px; bottom: -5px;
+        width: 14px; height: 14px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 10px; font-weight: 900; line-height: 1;
+        border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(70, 53, 31, .35);
+        box-sizing: border-box; pointer-events: none;
+      }
+      .bgm-toggle[aria-pressed="false"] .bgm-badge { background: var(--berry); color: #fff; }
+      .bgm-toggle[aria-pressed="false"] .bgm-badge::before { content: "×"; transform: translateY(-1px); }
       .bgm-toggle[aria-pressed="true"] { background: var(--leaf); border-color: var(--leaf-deep); color: #fff; }
-      .bgm-toggle[aria-pressed="true"] .bgm-slash { display: none; }
+      .bgm-toggle[aria-pressed="true"] .bgm-badge { background: #fff; color: var(--leaf-deep); border-color: var(--leaf-deep); }
+      .bgm-toggle[aria-pressed="true"] .bgm-badge::before { content: "○"; font-size: 9px; transform: translateY(-.5px); }
       .bgm-toggle[aria-pressed="true"] svg { animation: bgm-bob 1s ease-in-out infinite alternate; }
       @keyframes bgm-bob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-2px) rotate(4deg); } }
       .bgm-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -951,6 +968,7 @@
 
 
     <audio id="bgm-audio" loop preload="metadata" src="assets/bgm-original.mp3"></audio>
+    <audio id="game-bgm-audio" loop preload="none" src="assets/game-bgm.mp3"></audio>
 
     <nav class="nav notranslate" translate="no" aria-label="ページ内メニュー">
       <div class="wrap">
@@ -965,7 +983,7 @@
         <a href="#game">ミニゲーム</a>
         </div>
         <button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="false" aria-label="BGMをオンにする">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 18.6a2.6 2.6 0 1 1-2.1-2.55V5.2L17 3.2v11.4a2.6 2.6 0 1 1-2.1-2.55V5.1l-5.7 1.14v12.36z" fill="currentColor"/><line class="bgm-slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span class="bgm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 18.6a2.6 2.6 0 1 1-2.1-2.55V5.2L17 3.2v11.4a2.6 2.6 0 1 1-2.1-2.55V5.1l-5.7 1.14v12.36z" fill="currentColor"/></svg><span class="bgm-badge" aria-hidden="true"></span></span>
       <span>BGM</span><span id="bgm-state">オフ</span>
     </button>
       </div>
@@ -1028,7 +1046,7 @@
             <img draggable="false" class="divider" src="assets/egg-divider.png" alt="" width="1080" height="94"  oncontextmenu="return false" ondragstart="return false" />
           </div>
           <div class="pv-wrap">
-            <video class="pv-video" id="pv-video" src="assets/pv.mp4" poster="assets/pv-poster.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="『消えた巨大卵のゆくえ』紹介動画（PV）"></video>
+            <video class="pv-video" id="pv-video" src="assets/pv.mp4" poster="assets/pv-poster.jpg" playsinline controls preload="metadata" aria-label="『消えた巨大卵のゆくえ』紹介動画（PV）"></video>
           </div>
         </div>
       </section>
@@ -1445,26 +1463,39 @@
         timer = setTimeout(dismiss, 4500);
       })();
 
-      // ---- PV: stop autoplay when the viewer prefers reduced motion ----
+      // ---- PV: never autoplays. It has no autoplay attribute, so it
+      //      only starts when the viewer presses play. As a safety net,
+      //      strip any autoplay and keep it paused on load. ----
       (function () {
         var pv = document.getElementById("pv-video");
-        if (pv && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (pv) {
           pv.removeAttribute("autoplay");
-          pv.pause();
+          pv.autoplay = false;
+          if (!pv.paused) pv.pause();
         }
       })();
 
       // ---- BGM toggle + PV link: the fixed button switches the looping BGM
       //      on/off. While the PV plays, the BGM pauses; when the PV ends or
-      //      is paused, the BGM fades back in (only if the toggle is on) ----
+      //      is paused, the BGM fades back in (only if the toggle is on).
+      //      Sound exclusivity: the site BGM, the mini-game music and the
+      //      PV's own sound never play at the same time — whichever starts
+      //      newest silences the others, and the paused one resumes only
+      //      through the paths below. ----
       (function () {
         var pv = document.getElementById("pv-video");
         var bgm = document.getElementById("bgm-audio");
+        var gameBgm = document.getElementById("game-bgm-audio");
         var toggle = document.getElementById("bgm-toggle");
         var stateEl = document.getElementById("bgm-state");
         if (!bgm || !toggle) return;
         var userOn = false;
         var fadeTimer = null;
+        // Mini-game music: while the game runs, the game BGM replaces the
+        // site BGM. When the game ends, the site BGM (and the toggle's
+        // on/off state) comes back exactly as it was.
+        var gameMode = false;
+        var gameMuted = false;
 
         function stopFade() {
           if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
@@ -1475,10 +1506,50 @@
           if (stateEl) stateEl.textContent = userOn ? "オン" : "オフ";
         }
         function playBgm() {
+          // Exclusivity guard: the site BGM never sounds while the mini-game
+          // music is in charge, and never under the PV's own sound.
+          if (gameMode) return;
+          if (pv && !pv.paused && !pv.ended) return;
           var p = bgm.play();
           if (p && p.catch) p.catch(function () {});
         }
+        function playGameBgm() {
+          if (!gameBgm || gameMuted) return;
+          // Never overlap the PV's own sound: while the PV is playing the
+          // game music stays silent; fadeInBgm resumes it when the PV stops.
+          if (pv && !pv.paused && !pv.ended) return;
+          gameBgm.volume = 1;
+          var p = gameBgm.play();
+          if (p && p.catch) p.catch(function () {});
+        }
+        function startGameBgm() {
+          gameMode = true;
+          gameMuted = false;
+          stopFade();
+          bgm.volume = 1;
+          if (!bgm.paused && !bgm.ended) bgm.pause();
+          // If the PV is playing, stop it so its sound never overlaps the
+          // game music. (gameMode is already true, so the PV's pause event
+          // routes through fadeInBgm back to the game music.)
+          if (pv && !pv.paused && !pv.ended) pv.pause();
+          if (gameBgm) {
+            try { gameBgm.currentTime = 0; } catch (e) {}
+            playGameBgm();
+          }
+        }
+        function endGameBgm() {
+          if (!gameMode) return;
+          gameMode = false;
+          if (gameBgm) {
+            if (!gameBgm.paused) gameBgm.pause();
+            try { gameBgm.currentTime = 0; } catch (e) {}
+          }
+          // Back to the normal BGM, honouring the toggle state.
+          if (userOn) fadeInBgm();
+        }
+        window.__gameBgm = { start: startGameBgm, end: endGameBgm };
         function fadeInBgm() {
+          if (gameMode) { playGameBgm(); return; }
           if (!userOn) return;
           if (pv && !pv.paused && !pv.ended) return;
           stopFade();
@@ -1496,12 +1567,21 @@
           stopFade();
           bgm.volume = 1;
           if (!bgm.paused && !bgm.ended) bgm.pause();
+          if (gameBgm && !gameBgm.paused) gameBgm.pause();
         }
         toggle.addEventListener("click", function () {
           userOn = !userOn;
           renderToggle();
           stopFade();
           bgm.volume = 1;
+          if (gameMode) {
+            // During the game the toggle controls the game music instead:
+            // off silences it, on brings it back. The site BGM stays paused
+            // and returns (per this toggle state) when the game ends.
+            if (userOn) { gameMuted = false; playGameBgm(); }
+            else { gameMuted = true; if (gameBgm && !gameBgm.paused) gameBgm.pause(); }
+            return;
+          }
           if (userOn) {
             // If the PV is playing, stay silent now; fadeInBgm resumes after it.
             if (!pv || pv.paused || pv.ended) playBgm();
@@ -2388,6 +2468,7 @@
         function finish() {
           if (!playing) return;
           playing = false;
+          if (window.__gameBgm) window.__gameBgm.end();
           if (lane) { lane.classList.remove("playing"); lane.classList.remove("cheer"); lane.classList.add("done"); }
           if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
           if (spawnTimer) { clearTimeout(spawnTimer); spawnTimer = null; }
@@ -2448,6 +2529,7 @@
           overlay.classList.remove("is-result");
           overlay.hidden = true;
           playing = true;
+          if (window.__gameBgm) window.__gameBgm.start();
           if (lane) { lane.classList.add("playing"); lane.classList.remove("done"); }
           endAt = Date.now() + DURATION * 1000;
           cheerEl.textContent = "スタート！金のたまごは30点だよ。";
