@@ -186,6 +186,28 @@
         border-radius: var(--radius); box-shadow: var(--shadow);
       }
 
+      /* ---------- corner reveal: next corner rises from below ---------- */
+      /* Applied by JS to each section's .wrap. Without JS (or with
+         reduced motion) nothing is hidden, so content is never lost. */
+      .reveal-below { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.22, .9, .28, 1); }
+      .reveal-below > * { opacity: 0; transform: translateY(26px); transition: opacity .65s ease, transform .65s cubic-bezier(.22, .9, .28, 1); }
+      .reveal-below.is-in { opacity: 1; transform: translateY(0); }
+      .reveal-below.is-in > * { opacity: 1; transform: translateY(0); }
+      .reveal-below.is-in > *:nth-child(2) { transition-delay: .09s; }
+      .reveal-below.is-in > *:nth-child(3) { transition-delay: .18s; }
+      .reveal-below.is-in > *:nth-child(4) { transition-delay: .27s; }
+      .reveal-below.is-in > *:nth-child(n+5) { transition-delay: .34s; }
+      /* replayed when jumping to a corner from the menu (e.g. 遊び方 → ミニゲーム) */
+      @keyframes corner-rise {
+        from { opacity: .2; transform: translateY(44px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .corner-rise { animation: corner-rise .72s cubic-bezier(.22, .9, .28, 1) both; }
+      @media (prefers-reduced-motion: reduce) {
+        .reveal-below, .reveal-below > * { opacity: 1 !important; transform: none !important; transition: none !important; }
+        .corner-rise { animation: none !important; }
+      }
+
       /* news */
       .news-list { max-width: 760px; margin: 0 auto; padding: 10px 26px; }
       .news-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 2px dashed var(--line); align-items: baseline; }
@@ -1999,6 +2021,79 @@
               });
             });
           }).observe(document.body, { childList: true, subtree: true });
+        }
+      })();
+    </script>
+    <script>
+      // ---- corner reveal: sections rise from below ----
+      // 1) On scroll, each corner's contents rise up as it comes into view.
+      // 2) When a menu / button link jumps to a corner (e.g. 遊び方 → ミニゲーム),
+      //    that corner replays the rise so the move feels like it appears from below.
+      (function () {
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced) return;
+        var wraps = Array.prototype.slice.call(document.querySelectorAll("main section .wrap"));
+        if (!wraps.length) return;
+        wraps.forEach(function (w) { w.classList.add("reveal-below"); });
+
+        function rise(el) {
+          if (!el) return;
+          el.classList.add("is-in");
+          el.classList.remove("corner-rise");
+          void el.offsetWidth;
+          el.classList.add("corner-rise");
+          setTimeout(function () { el.classList.remove("corner-rise"); }, 780);
+        }
+        function wrapOf(target) {
+          if (!target) return null;
+          if (target.classList && target.classList.contains("wrap")) return target;
+          return target.querySelector ? (target.querySelector(".wrap") || target.querySelector(".hero-inner")) : null;
+        }
+
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-in");
+                io.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.05, rootMargin: "0px 0px 18% 0px" });
+          wraps.forEach(function (w) { io.observe(w); });
+          // Safety: never leave a corner hidden if the observer misses it.
+          setTimeout(function () {
+            wraps.forEach(function (w) {
+              var r = w.getBoundingClientRect();
+              if (r.top < window.innerHeight) w.classList.add("is-in");
+            });
+          }, 1200);
+        } else {
+          wraps.forEach(function (w) { w.classList.add("is-in"); });
+        }
+
+        // Menu / in-page links: after the smooth scroll lands, replay the rise.
+        var riseTimer = null;
+        document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+          a.addEventListener("click", function () {
+            var hash = a.getAttribute("href");
+            if (!hash || hash.length < 2) return;
+            var target = null;
+            try { target = document.querySelector(hash); } catch (e) { return; }
+            var el = wrapOf(target) || target;
+            if (!el || el === document.body) return;
+            if (riseTimer) clearTimeout(riseTimer);
+            // Wait for the smooth scroll to bring the corner into view,
+            // then let it rise from below.
+            riseTimer = setTimeout(function () { rise(el); }, 380);
+          });
+        });
+
+        // Direct arrival with a hash (shared link / reload on a corner).
+        if (window.location.hash && window.location.hash.length > 1) {
+          var initial = null;
+          try { initial = document.querySelector(window.location.hash); } catch (e) {}
+          var initialWrap = wrapOf(initial);
+          if (initialWrap) setTimeout(function () { rise(initialWrap); }, 420);
         }
       })();
     </script>
