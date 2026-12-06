@@ -71,21 +71,48 @@
       }
       .nav a:hover { background: var(--paper-2); }
       .nav a.top-link { color: var(--leaf-deep); font-weight: 900; }
-      /* スマホではタイトルとBGMを同じ行に並べ、ナビを小さく詰めて
-         ヘッダー全体の高さを従来の半分ほどに抑える */
+      /* デスクトップでは従来どおり全リンクをそのまま並べる */
+      .nav-links { display: contents; }
+      /* スマホではヘッダーを1行・約60pxに収める：
+         タイトル（小・左）／ナビ（横スクロール）／BGMボタン（小・右） */
       @media (max-width: 680px) {
-        .nav .wrap { gap: 3px; padding: 6px 8px; justify-content: center; }
-        .nav a { padding: 3px 7px; font-size: .78rem; min-height: 28px; line-height: 1.3; order: 3; }
+        .nav .wrap {
+          display: flex; flex-wrap: nowrap; align-items: center;
+          gap: 4px; height: 58px; max-height: 58px;
+          padding: 0 8px; justify-content: flex-start;
+          overflow: hidden;
+        }
+        /* タイトルは全文を必ず見せる：縮めず、省略記号も付けない。
+           足りない幅は右のナビ（横スクロール領域）を縮めて吸収する */
         .nav a.top-link {
-          flex: 1 1 auto; order: 1; justify-content: flex-start;
-          font-size: .92rem; padding: 3px 4px; min-height: 30px; white-space: nowrap;
+          flex: 0 0 auto; min-width: max-content; order: 1;
+          justify-content: flex-start; text-align: left;
+          font-size: .8rem; letter-spacing: 0; line-height: 1.2;
+          padding: 4px 2px; min-height: 32px; height: 32px;
+          white-space: nowrap; overflow: visible; text-overflow: clip;
+        }
+        .nav-links {
+          display: flex; order: 2; flex: 1 1 0; min-width: 0;
+          align-items: center; gap: 1px; height: 58px;
+          overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none; -ms-overflow-style: none;
+          mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+        }
+        .nav-links::-webkit-scrollbar { display: none; }
+        .nav-links a {
+          flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal;
+          padding: 4px 5px; font-size: .72rem; min-height: 30px; height: 30px;
+          line-height: 1.2; border-radius: 999px;
         }
         .nav .bgm-toggle {
-          order: 2; flex: 0 0 auto; margin-left: auto;
-          min-height: 30px; height: 30px; padding: 3px 9px 3px 7px;
-          font-size: .76rem; gap: 4px;
+          order: 3; flex: 0 0 auto; margin-left: 0;
+          min-height: 32px; height: 32px; max-height: 32px;
+          padding: 3px 8px 3px 6px;
+          font-size: .72rem; gap: 3px; white-space: nowrap;
         }
-        .nav .bgm-toggle svg { width: 15px; height: 15px; }
+        .nav .bgm-toggle svg { width: 14px; height: 14px; }
         .hero { padding-top: 32px; }
       }
 
@@ -550,6 +577,15 @@
       .btn-x:hover { filter: brightness(1.6); }
       .btn-x:focus-visible, #share-native:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
       .share-note { margin: 8px 0 0; min-height: 1.6em; font-weight: 900; font-size: .85rem; color: var(--leaf-deep); }
+      /* generated result image preview (the same PNG the share/save buttons use) */
+      .result-preview { margin: 0 auto 10px; max-width: 440px; }
+      .result-preview[hidden] { display: none; }
+      .result-preview img {
+        width: 100%; height: auto; display: block;
+        border: 2px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+        background: var(--card);
+      }
+      .result-preview figcaption { margin-top: 6px; font-weight: 900; font-size: .8rem; color: var(--ink-soft); }
       /* result tally: collected items + most-tapped author (shown only after the game ends) */
       .result-tally { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
       .result-tally[hidden] { display: none; }
@@ -854,6 +890,7 @@
     <nav class="nav notranslate" translate="no" aria-label="ページ内メニュー">
       <div class="wrap">
         <a class="top-link" href="#top">消えた巨大卵のゆくえ</a>
+        <div class="nav-links">
         <a href="#movie">動画</a>
         <a href="#news">お知らせ</a>
         <a href="#story">あらすじ</a>
@@ -861,6 +898,7 @@
         <a href="#character">キャラクター</a>
         <a href="#play">遊び方</a>
         <a href="#game">ミニゲーム</a>
+        </div>
         <button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="false" aria-label="BGMをオンにする">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 18.6a2.6 2.6 0 1 1-2.1-2.55V5.2L17 3.2v11.4a2.6 2.6 0 1 1-2.1-2.55V5.1l-5.7 1.14v12.36z" fill="currentColor"/><line class="bgm-slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>BGM</span><span id="bgm-state">オフ</span>
@@ -1184,6 +1222,10 @@
                 <div class="result-tally" id="result-tally" hidden></div>
                 <button class="btn btn-primary" type="button" id="game-start">スタート</button>
                 <div class="share-area" id="share-area" hidden>
+                  <figure class="result-preview" id="result-preview-wrap" hidden>
+                    <img id="result-preview" alt="ミニゲームの結果画像（スコアと集めたアイテムの内訳）" />
+                    <figcaption>この画像が共有・保存されます</figcaption>
+                  </figure>
                   <p class="share-label">結果を共有する</p>
                   <div class="share-btns">
                     <a class="btn btn-x" id="share-x" href="#" target="_blank" rel="noopener noreferrer">
@@ -1582,6 +1624,23 @@
         var resultImageBlob = null;
         var resultImageFile = null;
         var resultImagePromise = null;
+        // Preview of the generated result image, shown on the result screen.
+        // It displays the very same blob that share / save use.
+        var resultPreviewWrap = document.getElementById("result-preview-wrap");
+        var resultPreviewImg = document.getElementById("result-preview");
+        var resultPreviewURL = null;
+        function showResultPreview() {
+          if (!resultPreviewImg || !resultImageBlob) return;
+          if (resultPreviewURL) URL.revokeObjectURL(resultPreviewURL);
+          resultPreviewURL = URL.createObjectURL(resultImageBlob);
+          resultPreviewImg.src = resultPreviewURL;
+          if (resultPreviewWrap) resultPreviewWrap.hidden = false;
+        }
+        function hideResultPreview() {
+          if (resultPreviewWrap) resultPreviewWrap.hidden = true;
+          if (resultPreviewImg) resultPreviewImg.removeAttribute("src");
+          if (resultPreviewURL) { URL.revokeObjectURL(resultPreviewURL); resultPreviewURL = null; }
+        }
         var AUTHOR_KINDS = [
           { kind: "author-pencil", name: "えんぴつの作者", src: "assets/mini-author-pencil.png" },
           { kind: "author-knife", name: "ナイフの作者", src: "assets/mini-author-knife.png" },
@@ -1926,6 +1985,7 @@
                     resultImageBlob = blob;
                     try { resultImageFile = new File([blob], "kieta-giant-egg-result.png", { type: "image/png" }); }
                     catch (e) { resultImageFile = null; }
+                    showResultPreview();
                   }
                   resolve(resultImageFile);
                 }, "image/png");
@@ -2245,9 +2305,11 @@
           if (shareArea) shareArea.hidden = false;
           // Pre-generate the result image now so the share tap can attach it
           // without waiting (and without losing the tap's user activation).
+          // The generated image is also shown as a preview on this screen.
           resultImageBlob = null;
           resultImageFile = null;
           resultImagePromise = null;
+          hideResultPreview();
           generateResultImage();
           overlay.hidden = false;
         }
@@ -2271,6 +2333,7 @@
           resultImageBlob = null;
           resultImageFile = null;
           resultImagePromise = null;
+          hideResultPreview();
           if (resultTally) { resultTally.hidden = true; resultTally.innerHTML = ""; }
           overlay.hidden = true;
           playing = true;
