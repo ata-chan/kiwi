@@ -1476,12 +1476,13 @@
       })();
 
       // ---- BGM toggle + PV link: the fixed button switches the looping BGM
-      //      on/off. While the PV plays, the BGM pauses; when the PV ends or
-      //      is paused, the BGM fades back in (only if the toggle is on).
-      //      Sound exclusivity: the site BGM, the mini-game music and the
-      //      PV's own sound never play at the same time — whichever starts
-      //      newest silences the others, and the paused one resumes only
-      //      through the paths below. ----
+      //      on/off. Sound priority is PV > mini-game > normal BGM:
+      //      while the PV is playing, only the PV's own sound is heard and
+      //      both site BGMs are fully stopped. While the PV is paused
+      //      mid-video, nothing resumes — it stays silent. Only when the
+      //      PV ends does the BGM come back: the game BGM if a game is
+      //      running, otherwise the normal BGM (and only if the toggle
+      //      is on). ----
       (function () {
         var pv = document.getElementById("pv-video");
         var bgm = document.getElementById("bgm-audio");
@@ -1496,6 +1497,11 @@
         // on/off state) comes back exactly as it was.
         var gameMode = false;
         var gameMuted = false;
+        // True from the moment the PV starts playing until it ends.
+        // While true (playing OR paused mid-video) both site BGMs stay
+        // completely silent; the hold is released only by "ended"
+        // (or by the game explicitly taking over in startGameBgm).
+        var videoHold = false;
 
         function stopFade() {
           if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
@@ -1507,16 +1513,20 @@
         }
         function playBgm() {
           // Exclusivity guard: the site BGM never sounds while the mini-game
-          // music is in charge, and never under the PV's own sound.
+          // music is in charge, and never while the PV holds the sound —
+          // that includes the PV being paused mid-video, not just playing.
           if (gameMode) return;
+          if (videoHold) return;
           if (pv && !pv.paused && !pv.ended) return;
           var p = bgm.play();
           if (p && p.catch) p.catch(function () {});
         }
         function playGameBgm() {
           if (!gameBgm || gameMuted) return;
-          // Never overlap the PV's own sound: while the PV is playing the
-          // game music stays silent; fadeInBgm resumes it when the PV stops.
+          // Never overlap the PV: while the PV holds the sound (playing or
+          // paused mid-video) the game music stays silent. It comes back
+          // only when the PV ends and releases the hold.
+          if (videoHold) return;
           if (pv && !pv.paused && !pv.ended) return;
           gameBgm.volume = 1;
           var p = gameBgm.play();
@@ -1528,10 +1538,11 @@
           stopFade();
           bgm.volume = 1;
           if (!bgm.paused && !bgm.ended) bgm.pause();
-          // If the PV is playing, stop it so its sound never overlaps the
-          // game music. (gameMode is already true, so the PV's pause event
-          // routes through fadeInBgm back to the game music.)
-          if (pv && !pv.paused && !pv.ended) pv.pause();
+          // Starting a game is the viewer explicitly leaving the PV, so
+          // it releases the PV's hold on the sound: stop the PV (whether
+          // playing or paused mid-video) and let the game music play.
+          if (pv && !pv.ended && (!pv.paused || videoHold)) pv.pause();
+          videoHold = false;
           if (gameBgm) {
             try { gameBgm.currentTime = 0; } catch (e) {}
             playGameBgm();
@@ -1549,6 +1560,10 @@
         }
         window.__gameBgm = { start: startGameBgm, end: endGameBgm };
         function fadeInBgm() {
+          // Never resume while the PV still holds the sound (playing or
+          // paused mid-video). Callers release videoHold first when the
+          // PV has actually ended.
+          if (videoHold) return;
           if (gameMode) { playGameBgm(); return; }
           if (!userOn) return;
           if (pv && !pv.paused && !pv.ended) return;
@@ -1564,10 +1579,32 @@
           }, 75);
         }
         function stopBgmForPv() {
+          // The PV takes the sound: claim the hold and fully stop both
+          // site BGMs (no quiet background playback underneath).
+          videoHold = true;
           stopFade();
           bgm.volume = 1;
           if (!bgm.paused && !bgm.ended) bgm.pause();
           if (gameBgm && !gameBgm.paused) gameBgm.pause();
+        }
+        function holdSilenceForPvPause() {
+          // Paused mid-video: keep the hold and stay silent. The BGM
+          // must NOT come back here — it returns only on "ended".
+          // (When playback reaches the end, some browsers fire "pause"
+          // with ended already true; leave that case to the "ended"
+          // handler so the BGM still returns.)
+          if (pv && pv.ended) return;
+          videoHold = true;
+          stopFade();
+          bgm.volume = 1;
+          if (!bgm.paused && !bgm.ended) bgm.pause();
+          if (gameBgm && !gameBgm.paused) gameBgm.pause();
+        }
+        function resumeBgmAfterPvEnded() {
+          // The PV finished: release the hold and return to the game
+          // BGM if a game is running, otherwise the normal BGM.
+          videoHold = false;
+          fadeInBgm();
         }
         toggle.addEventListener("click", function () {
           userOn = !userOn;
@@ -1583,8 +1620,11 @@
             return;
           }
           if (userOn) {
-            // If the PV is playing, stay silent now; fadeInBgm resumes after it.
-            if (!pv || pv.paused || pv.ended) playBgm();
+            // While the PV holds the sound (playing or paused mid-video),
+            // stay silent even if the toggle is switched on; playBgm's
+            // videoHold guard enforces this, and the BGM returns only
+            // when the PV ends.
+            playBgm();
           } else {
             bgm.pause();
           }
@@ -1594,8 +1634,10 @@
           pv.addEventListener("volumechange", function () {
             if (!pv.muted && !pv.paused) stopBgmForPv();
           });
-          pv.addEventListener("pause", fadeInBgm);
-          pv.addEventListener("ended", fadeInBgm);
+          // Pause keeps the silence; only the end of the PV brings the
+          // BGM back (game BGM if a game is running, else normal BGM).
+          pv.addEventListener("pause", holdSilenceForPvPause);
+          pv.addEventListener("ended", resumeBgmAfterPvEnded);
         }
         renderToggle();
       })();
