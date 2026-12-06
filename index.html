@@ -509,10 +509,49 @@
         position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
         align-items: center; justify-content: center; gap: 12px; text-align: center;
         padding: 20px; background: rgba(255, 253, 246, .9); color: #46351f;
+        overflow-y: auto;
       }
       .field-overlay[hidden] { display: none; }
       .overlay-title { margin: 0; font-size: 1.35rem; font-weight: 900; }
       .overlay-text { margin: 0; font-weight: 700; font-size: .95rem; line-height: 1.9; }
+      /* result sharing (shown only after the game ends) */
+      .share-area { margin-top: 2px; }
+      .share-area[hidden] { display: none; }
+      .share-label { margin: 0 0 8px; font-weight: 900; font-size: .88rem; color: var(--ink-soft); }
+      .share-btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .btn-x { background: #000; color: #fff; box-shadow: var(--shadow); }
+      .btn-x svg { width: 17px; height: 17px; flex: none; }
+      .btn-x:hover { filter: brightness(1.6); }
+      .btn-x:focus-visible, #share-native:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .share-note { margin: 8px 0 0; min-height: 1.6em; font-weight: 900; font-size: .85rem; color: var(--leaf-deep); }
+      /* result tally: collected items + most-tapped author (shown only after the game ends) */
+      .result-tally { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
+      .result-tally[hidden] { display: none; }
+      .tally-item {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+        padding: 10px 12px 8px; min-width: 86px;
+      }
+      .tally-art { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; }
+      .tally-art svg { width: 44px; height: 44px; }
+      .tally-art .css-egg { width: 32px; height: 42px; }
+      .tally-art .css-egg.gold-egg {
+        border-color: #d9a41f;
+        background: radial-gradient(ellipse at 33% 35%, #fff3c4 0 11%, transparent 12%), radial-gradient(ellipse at 72% 68%, #fff3c4 0 13%, transparent 14%), #f7c948;
+        filter: drop-shadow(0 0 6px rgba(223, 163, 44, .8));
+      }
+      .tally-label { font-weight: 900; font-size: .8rem; line-height: 1.5; }
+      .tally-count { font-weight: 900; font-size: .95rem; color: var(--leaf-deep); }
+      .tally-item.tally-author { border-color: var(--berry); background: rgba(255, 235, 225, .55); }
+      .tally-item.tally-author .tally-count { color: var(--berry); }
+      .tally-author-sprite {
+        display: block; width: 52px; height: 52px;
+        background-repeat: no-repeat; image-rendering: pixelated;
+        background-size: 300% 400%; background-position: 50% 0;
+      }
+      .tally-author-sprite.author-pencil { background-image: url("assets/mini-author-pencil.png"); }
+      .tally-author-sprite.author-knife { background-image: url("assets/mini-author-knife.png"); }
+      .tally-author-sprite.author-witch { background-image: url("assets/mini-author-witch.png"); }
       .game-foot { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; margin-top: 16px; }
       .legend { font-weight: 700; font-size: .85rem; color: var(--ink-soft); }
       @media (prefers-reduced-motion: reduce) {
@@ -1090,7 +1129,19 @@
               <div class="field-overlay" id="field-overlay">
                 <p class="overlay-title" id="overlay-title">30秒たまご集め</p>
                 <p class="overlay-text" id="overlay-text">現れたアイテムをタップして集めよう。<br />たまご 10点 ／ お花 15点 ／ 羽根 20点 ／ 金のたまご 30点</p>
+                <div class="result-tally" id="result-tally" hidden></div>
                 <button class="btn btn-primary" type="button" id="game-start">スタート</button>
+                <div class="share-area" id="share-area" hidden>
+                  <p class="share-label">結果を共有する</p>
+                  <div class="share-btns">
+                    <a class="btn btn-x" id="share-x" href="#" target="_blank" rel="noopener noreferrer">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2.6h3.4l-7.4 8.5 8.7 11.5h-6.8l-5.3-7-6.1 7H2l7.9-9.1L1.5 2.6h7l4.8 6.3 5.6-6.3zm-1.2 17.9h1.9L7.1 4.5H5.1l12.6 16z" fill="currentColor"/></svg>
+                      Xでポスト
+                    </a>
+                    <button class="btn btn-ghost" type="button" id="share-native">共有する</button>
+                  </div>
+                  <p class="share-note" id="share-note" role="status"></p>
+                </div>
               </div>
             </div>
             <div class="game-foot">
@@ -1443,6 +1494,47 @@
         var overlayText = document.getElementById("overlay-text");
         var startBtn = document.getElementById("game-start");
         var resetBtn = document.getElementById("game-reset");
+        var resultTally = document.getElementById("result-tally");
+        var shareArea = document.getElementById("share-area");
+        var shareX = document.getElementById("share-x");
+        var shareNativeBtn = document.getElementById("share-native");
+        var shareNote = document.getElementById("share-note");
+        var SITE_URL = "https://ata-chan.github.io/kiwi/";
+        function buildShareText() {
+          return "『消えた巨大卵のゆくえ』のミニゲーム「卵をさがそう」で、スコア" + score + "点・" + count + "個集めたよ！🥚✨\n" +
+            SITE_URL + "\n#消えたま";
+        }
+        function copyShareText(text) {
+          function done() { if (shareNote) shareNote.textContent = "共有文をコピーしました。"; }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { if (shareNote) shareNote.textContent = "コピーできませんでした。"; }
+            ta.remove();
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else { fallback(); }
+        }
+        if (shareNativeBtn) {
+          shareNativeBtn.addEventListener("click", function () {
+            var text = buildShareText();
+            if (navigator.share) {
+              navigator.share({ title: "消えた巨大卵のゆくえ 公式サイト", text: text, url: SITE_URL })
+                .catch(function (err) {
+                  if (err && err.name !== "AbortError") copyShareText(text);
+                });
+            } else {
+              copyShareText(text);
+            }
+          });
+        }
         var scoreEl = document.getElementById("g-score");
         var timeEl = document.getElementById("g-time");
         var countEl = document.getElementById("g-count");
@@ -1453,7 +1545,7 @@
 
         // ---- cumulative total & rewards (accumulates across plays) ----
         var REWARD_STEPS = [20, 50, 100, 200];
-        var totalCollected = 0; try { totalCollected = parseInt(localStorage.getItem("kiwi-total") || "0", 10) || 0; } catch (e) {}
+        var totalCollected = +localStorage.getItem('kiwi-total')||0;
         var rTotalEl = document.getElementById("r-total");
         var rNextEl = document.getElementById("r-next");
         var rBarEl = document.getElementById("r-bar");
@@ -1615,6 +1707,7 @@
           if (t.points < 0) {
             score = Math.max(0, score + t.points);
             counts.author = (counts.author || 0) + 1;
+            counts[t.kind] = (counts[t.kind] || 0) + 1;
             scoreEl.textContent = score;
             var pf = document.createElement("span");
             pf.className = "float-score penalty";
@@ -1640,7 +1733,7 @@
           counts[t.kind] = (counts[t.kind] || 0) + 1;
           scoreEl.textContent = score;
           countEl.textContent = count;
-          totalCollected++; try { localStorage.setItem("kiwi-total", String(totalCollected)); } catch (e) {}
+          totalCollected++;localStorage.setItem('kiwi-total',totalCollected);
           var unlockedNow = updateRewards();
           var f = document.createElement("span");
           f.className = "float-score";
@@ -1687,6 +1780,40 @@
             "たまご " + (counts.egg || 0) + "個 ・ お花 " + (counts.flower || 0) + "個 ・ 羽根 " + (counts.feather || 0) + "枚 ・ 金のたまご " + (counts.gold || 0) + "個" +
             (counts.author ? "<br />作者を " + counts.author + "回タップして -" + (counts.author * 20) + "点" : "") + "<br />" + rankMessage();
           startBtn.textContent = "もう一度あそぶ";
+          if (resultTally) {
+            var tallyHTML = "";
+            TYPES.forEach(function (t) {
+              var c = counts[t.kind] || 0;
+              var unit = t.kind === "feather" ? "枚" : "個";
+              var art = t.kind === "gold" ? '<span class="css-egg gold-egg"></span>' : t.svg;
+              tallyHTML += '<div class="tally-item"><span class="tally-art">' + art + '</span>' +
+                '<span class="tally-label">' + t.label + '</span>' +
+                '<span class="tally-count">' + c + unit + '</span></div>';
+            });
+            var authorKinds = [
+              { kind: "author-pencil", name: "えんぴつの作者" },
+              { kind: "author-knife", name: "ナイフの作者" },
+              { kind: "author-witch", name: "魔女の作者" }
+            ];
+            var topAuthor = null;
+            authorKinds.forEach(function (a) {
+              var c = counts[a.kind] || 0;
+              if (c > 0 && (!topAuthor || c > topAuthor.count)) {
+                topAuthor = { kind: a.kind, name: a.name, count: c };
+              }
+            });
+            if (topAuthor) {
+              tallyHTML += '<div class="tally-item tally-author"><span class="tally-art">' +
+                '<span class="tally-author-sprite ' + topAuthor.kind + '"></span></span>' +
+                '<span class="tally-label">一番タップした作者<br />' + topAuthor.name + '</span>' +
+                '<span class="tally-count">' + topAuthor.count + '回タップ</span></div>';
+            }
+            resultTally.innerHTML = tallyHTML;
+            resultTally.hidden = false;
+          }
+          if (shareX) shareX.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(buildShareText());
+          if (shareNote) shareNote.textContent = "";
+          if (shareArea) shareArea.hidden = false;
           overlay.hidden = false;
         }
         function tick() {
@@ -1704,6 +1831,9 @@
           score = 0; count = 0; counts = {};
           scoreEl.textContent = "0";
           countEl.textContent = "0";
+          if (shareArea) shareArea.hidden = true;
+          if (shareNote) shareNote.textContent = "";
+          if (resultTally) { resultTally.hidden = true; resultTally.innerHTML = ""; }
           overlay.hidden = true;
           playing = true;
           if (lane) { lane.classList.add("playing"); lane.classList.remove("done"); }
