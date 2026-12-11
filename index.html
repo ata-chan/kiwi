@@ -74,6 +74,7 @@
       .nav a.top-link { color: var(--leaf-deep); font-weight: 900; }
       /* デスクトップでは従来どおり全リンクをそのまま並べる */
       .nav-links { display: contents; }
+      .nav-scroll-hint { display: none; }
       /* スマホではヘッダーを1行・約60pxに収める：
          タイトル（小・左）／ナビ（横スクロール）／BGMボタン（小・右） */
       @media (max-width: 680px) {
@@ -100,8 +101,27 @@
           overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none; -ms-overflow-style: none;
-          mask-image: linear-gradient(to right, #000 88%, transparent 100%);
-          -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+          mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+          -webkit-mask-image: linear-gradient(to right, #000 78%, transparent 100%);
+          padding-right: 14px;
+        }
+        /* 横スクロールできることを直感で伝える右向き矢印 */
+        .nav-scroll-hint {
+          display: grid; place-items: center; order: 2;
+          flex: 0 0 auto; width: 18px; height: 28px; margin-left: -16px;
+          color: var(--leaf-deep); font-size: 1.15rem; font-weight: 900; line-height: 1;
+          pointer-events: none; position: relative; z-index: 2;
+          text-shadow: 0 0 6px var(--paper), 0 0 6px var(--paper);
+          animation: nav-hint-nudge 1.6s ease-in-out infinite;
+          transition: opacity .25s ease;
+        }
+        .nav-scroll-hint.is-end { opacity: 0; animation: none; }
+        @keyframes nav-hint-nudge {
+          0%, 100% { transform: translateX(0); }
+          50% { transform: translateX(3px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .nav-scroll-hint { animation: none; }
         }
         .nav-links::-webkit-scrollbar { display: none; }
         .nav-links a {
@@ -983,6 +1003,7 @@
         <a href="#play">遊び方</a>
         <a href="#game">ミニゲーム</a>
         </div>
+        <span class="nav-scroll-hint" aria-hidden="true">›</span>
         <button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="false" aria-label="BGMをオンにする">
       <span class="bgm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 18.6a2.6 2.6 0 1 1-2.1-2.55V5.2L17 3.2v11.4a2.6 2.6 0 1 1-2.1-2.55V5.1l-5.7 1.14v12.36z" fill="currentColor"/></svg><span class="bgm-badge" aria-hidden="true"></span></span>
       <span>BGM</span><span id="bgm-state">オフ</span>
@@ -1445,6 +1466,19 @@
     </div>
 
     <script>
+      // ---- nav scroll hint: hide the › once the menu is scrolled to the end ----
+      (function () {
+        var links = document.querySelector(".nav-links");
+        var hint = document.querySelector(".nav-scroll-hint");
+        if (!links || !hint) return;
+        function update() {
+          var atEnd = links.scrollLeft + links.clientWidth >= links.scrollWidth - 4;
+          hint.classList.toggle("is-end", atEnd);
+        }
+        links.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+      })();
       // ---- opening intro: soft reveal, tap/click to skip, off for reduced motion ----
       (function () {
         var intro = document.getElementById("intro");
