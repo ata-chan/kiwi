@@ -1042,7 +1042,7 @@
             <a class="hero-version-btn" href="https://uzu-app.com/ja/scenario/20996?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>通常版で遊ぶ</span>
               <span class="v-sub">日本語・12月14日〜1月14日セール／1月15日〜31日は280コイン</span>
-              <span class="v-price">セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
+              <span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
             </a>
             <a class="hero-version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>繁體字版で遊ぶ</span>
@@ -1277,7 +1277,7 @@
               <a class="version-btn" href="https://uzu-app.com/ja/scenario/20996?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">通常版で遊ぶ</span>
                 <span class="v-sub">日本語・12月14日〜1月14日セール／1月15日〜31日は280コイン</span>
-                <span class="v-price">セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
+                <span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
               </a>
               <a class="version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">繁體字版で遊ぶ</span>
@@ -1544,6 +1544,9 @@
         // completely silent; the hold is released only by "ended"
         // (or by the game explicitly taking over in startGameBgm).
         var videoHold = false;
+        // True only for the pause event caused by starting the game,
+        // so it is not treated like a manual mid-video pause.
+        var pvPauseFromGame = false;
 
         function stopFade() {
           if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
@@ -1583,7 +1586,10 @@
           // Starting a game is the viewer explicitly leaving the PV, so
           // it releases the PV's hold on the sound: stop the PV (whether
           // playing or paused mid-video) and let the game music play.
-          if (pv && !pv.ended && (!pv.paused || videoHold)) pv.pause();
+          if (pv && !pv.ended && !pv.paused) {
+            pvPauseFromGame = true;
+            pv.pause();
+          }
           videoHold = false;
           if (gameBgm) {
             try { gameBgm.currentTime = 0; } catch (e) {}
@@ -1636,6 +1642,12 @@
           // with ended already true; leave that case to the "ended"
           // handler so the BGM still returns.)
           if (pv && pv.ended) return;
+          if (pvPauseFromGame) {
+            pvPauseFromGame = false;
+            videoHold = false;
+            if (gameMode) playGameBgm();
+            return;
+          }
           videoHold = true;
           stopFade();
           bgm.volume = 1;
@@ -1715,7 +1727,7 @@
           var days = Math.ceil((end - now) / 86400000);
           if (el) el.textContent = "（セール終了まで、あと" + days + "日）";
         }
-        apply("2027-01-31T23:59:59+09:00", "sale-count-code", "sale-note-code",
+        apply("2027-01-31T23:59:59+09:00", null, "sale-note-code",
           "コードモード版の通常価格：500円");
         apply("2026-12-20T19:00:00+09:00", "sale-count-tw", "sale-note-tw",
           "繁体字版のセールは終了しました");
@@ -1734,9 +1746,20 @@
             if (el) el.textContent = "（開始まで、あと" + daysToStart + "日）";
             return;
           }
-          var days = Math.ceil((end - now) / 86400000);
-          if (el) el.textContent = "（セール終了まで、あと" + days + "日）";
+          // 210コイン期間と280コイン期間で終了日が違うため、
+          // 開始後はカウントダウンを出さず日付だけ見せる。
+          if (el) el.textContent = "";
         })();
+        // 通常版ボタンは、セール開始前は開始日を明記して今の価格と間違われないようにする。
+        var normalStart = new Date("2026-12-14T00:00:00+09:00");
+        var normal210End = new Date("2027-01-14T23:59:59+09:00");
+        var normalSaleEnd = new Date("2027-01-31T23:59:59+09:00");
+        document.querySelectorAll("[data-normal-price]").forEach(function (priceEl) {
+          if (now < normalStart) priceEl.textContent = "12月14日から210コイン";
+          else if (now <= normal210End) priceEl.textContent = "セール 210コイン";
+          else if (now <= normalSaleEnd) priceEl.textContent = "セール 280コイン";
+          else priceEl.textContent = "350コイン";
+        });
       })();
 
       // ---- egg collection game (30 seconds) ----
