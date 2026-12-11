@@ -1004,9 +1004,9 @@
         <a href="#game">ミニゲーム</a>
         </div>
         <span class="nav-scroll-hint" aria-hidden="true">›</span>
-        <button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="false" aria-label="BGMをオンにする">
+        <button class="bgm-toggle" id="bgm-toggle" type="button" aria-pressed="true" aria-label="BGMをオフにする">
       <span class="bgm-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 18.6a2.6 2.6 0 1 1-2.1-2.55V5.2L17 3.2v11.4a2.6 2.6 0 1 1-2.1-2.55V5.1l-5.7 1.14v12.36z" fill="currentColor"/></svg><span class="bgm-badge" aria-hidden="true"></span></span>
-      <span>BGM</span><span id="bgm-state">オフ</span>
+      <span>BGM</span><span id="bgm-state">オン</span>
     </button>
       </div>
     </nav>
@@ -1017,7 +1017,7 @@
         <p class="hero-volume-note" role="note">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5H4z" fill="currentColor"/><path d="M15.2 9.2a3.6 3.6 0 0 1 0 5.6M17.8 6.8a7.2 7.2 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
           <span>音量にご注意ください</span>
-          <span class="v-sub">BGM・PVで音が流れます</span>
+          <span class="v-sub">BGMが最初から流れます・PVでも音が流れます</span>
         </p>
         <img draggable="false" class="cover" src="assets/key-visual.jpg" alt="『消えた巨大卵のゆくえ』キービジュアル。祭りの旗の下、消えた卵の跡と「？」、4人とタイトルロゴ" width="2276" height="1280"  oncontextmenu="return false" ondragstart="return false" />
         <p class="catchcopy">大切な卵が消えた朝。<span class="accent">4人の物語</span>が動き出す。</p>
@@ -1532,7 +1532,7 @@
         var toggle = document.getElementById("bgm-toggle");
         var stateEl = document.getElementById("bgm-state");
         if (!bgm || !toggle) return;
-        var userOn = false;
+        var userOn = true;
         var fadeTimer = null;
         // Mini-game music: while the game runs, the game BGM replaces the
         // site BGM. When the game ends, the site BGM (and the toggle's
@@ -1694,6 +1694,14 @@
           pv.addEventListener("ended", resumeBgmAfterPvEnded);
         }
         renderToggle();
+        // BGM starts with the site. Browsers may block sound before the
+        // first interaction, so retry once on the first tap/key press.
+        playBgm();
+        function startBgmOnFirstInteraction() {
+          if (userOn && !gameMode && !videoHold) playBgm();
+        }
+        document.addEventListener("pointerdown", startBgmOnFirstInteraction, { once: true });
+        document.addEventListener("keydown", startBgmOnFirstInteraction, { once: true });
       })();
 
       // ---- hitokoto icon tabs: tap an icon to read that character's 3 messages ----
