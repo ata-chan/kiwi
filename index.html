@@ -972,6 +972,16 @@
       footer { margin-top: 84px; background: var(--leaf-deep); color: #f4efdb; text-align: center; padding: 40px 20px 46px; }
       footer .f-title { font-weight: 900; font-size: 1.15rem; margin: 0 0 6px; }
       footer p { margin: 4px 0; font-size: .88rem; font-weight: 700; opacity: .92; }
+
+      /* cute additions 2026-12-14 */
+      .egg-badge{display:inline-block;width:1.05em;height:1.3em;margin-right:.35em;vertical-align:-.25em;background:radial-gradient(ellipse at 35% 30%,#fffdf4,#f7e8c3 65%,#ecd9a8);border:2px solid #d9b978;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;transform:rotate(-8deg)}
+      .char-bubble{position:relative;margin:.7rem 0 0;padding:.65rem .8rem;background:#fffdf4;border:2px solid #ecd9a8;border-radius:16px;font-size:.92rem;line-height:1.55}
+      .char-bubble::before{content:"";position:absolute;top:-9px;left:28px;width:14px;height:14px;background:#fffdf4;border-left:2px solid #ecd9a8;border-top:2px solid #ecd9a8;transform:rotate(45deg)}
+      .kiwi-footprint{position:fixed;z-index:5;width:22px;height:16px;pointer-events:none;opacity:0;transition:opacity .6s}
+      .kiwi-footprint.show{opacity:.55}
+      .kiwi-footprint::before,.kiwi-footprint::after{content:"";position:absolute;background:#b0894f;border-radius:50%}
+      .kiwi-footprint::before{width:7px;height:13px;left:2px;top:1px;transform:rotate(-24deg)}
+      .kiwi-footprint::after{width:7px;height:13px;right:2px;top:1px;transform:rotate(24deg)}
     </style>
   </head>
   <body class="intro-lock notranslate" translate="no">
@@ -1042,17 +1052,17 @@
             <a class="hero-version-btn" href="https://uzu-app.com/ja/scenario/20996?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>通常版で遊ぶ</span>
               <span class="v-sub">日本語・12月14日〜1月14日セール／1月15日〜31日は280コイン</span>
-              <span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
             </a>
             <a class="hero-version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>繁體字版で遊ぶ</span>
               <span class="v-sub">台湾ウズ</span>
-              <span class="v-price">セール中 280コイン</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span>
             </a>
             <a class="hero-version-btn" href="https://uzu-app.com/ja/scenario/25215?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>コードモード版で遊ぶ</span>
               <span class="v-sub">日本語・コードモード</span>
-              <span class="v-price">セール中 280コイン</span><span class="v-usual">（通常500円）</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span><span class="v-usual">（通常500円）</span>
             </a>
           </div>
         </div>
@@ -1205,6 +1215,7 @@
               <div class="char-body">
                 <div class="char-name"><h3>トア</h3><span class="char-role">キーウィ村の村長</span></div>
                 <p>村のみんなから信頼されている、頼れる村長。責任感が強く、祭りを誰よりも大切に思っている。</p>
+                <p class="char-bubble">祭りは、みんなで守るもんじゃ。</p>
                 <div class="char-meta">
                   <span class="ichinin">一人称：ワシ</span>
                 </div>
@@ -1215,6 +1226,7 @@
               <div class="char-body">
                 <div class="char-name"><h3>コロ</h3><span class="char-role">雑貨屋の店長</span></div>
                 <p>力仕事なら誰にも負けない、村一番の力持ち。明るく豪快で、困っている人を見ると放っておけない。</p>
+                <p class="char-bubble">困ったときは、俺を呼んでくれ！</p>
                 <div class="char-meta">
                   <span class="ichinin">一人称：俺</span>
                 </div>
@@ -1225,6 +1237,7 @@
               <div class="char-body">
                 <div class="char-name"><h3>リリ</h3><span class="char-role">キーウィ村のアイドル</span></div>
                 <p>明るく元気で、歌うことと子どもたちの笑顔が大好き。幼い頃から、でっかい卵祭りを楽しみにしている。</p>
+                <p class="char-bubble">でっかい卵、早く見たいな♪</p>
                 <div class="char-meta">
                   <span class="ichinin">一人称：あたし</span>
                 </div>
@@ -1235,6 +1248,7 @@
               <div class="char-body">
                 <div class="char-name"><h3>モカ</h3><span class="char-role">パン屋</span></div>
                 <p>パンを作ることも食べることも大好き。穏やかで、気配り上手な村のパン屋さん。</p>
+                <p class="char-bubble">焼きたてパン、食べていく？</p>
                 <div class="char-meta">
                   <span class="ichinin">一人称：私</span>
                 </div>
@@ -1277,17 +1291,17 @@
               <a class="version-btn" href="https://uzu-app.com/ja/scenario/20996?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">通常版で遊ぶ</span>
                 <span class="v-sub">日本語・12月14日〜1月14日セール／1月15日〜31日は280コイン</span>
-                <span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
+                <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
               </a>
               <a class="version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">繁體字版で遊ぶ</span>
                 <span class="v-sub">台湾ウズ</span>
-                <span class="v-price">セール中 280コイン</span>
+                <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span>
               </a>
               <a class="version-btn" href="https://uzu-app.com/ja/scenario/25215?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">コードモード版で遊ぶ</span>
                 <span class="v-sub">日本語・コードモード</span>
-                <span class="v-price">セール中 280コイン</span><span class="v-usual">（通常500円）</span>
+                <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span><span class="v-usual">（通常500円）</span>
               </a>
             </div>
           </div>
@@ -2901,5 +2915,27 @@
         }
       })();
     </script>
-  </body>
+  
+<script>
+(function(){
+  var steps=[];
+  for(var i=0;i<14;i++){
+    var el=document.createElement('div');
+    el.className='kiwi-footprint';
+    el.style.left=(i%2? 'auto':'18px');
+    el.style.right=(i%2? '18px':'auto');
+    el.style.top=(90+i*52)+'px';
+    el.style.transform='rotate('+(i%2?18:-18)+'deg)';
+    document.body.appendChild(el); steps.push(el);
+  }
+  function update(){
+    var max=document.documentElement.scrollHeight-innerHeight;
+    var ratio=max>0? scrollY/max:0;
+    var count=Math.floor(ratio*steps.length);
+    steps.forEach(function(el,i){ el.classList.toggle('show', i<count); });
+  }
+  addEventListener('scroll',update,{passive:true}); update();
+})();
+</script>
+</body>
 </html>
