@@ -977,11 +977,6 @@
       .egg-badge{display:inline-block;width:1.05em;height:1.3em;margin-right:.35em;vertical-align:-.25em;background:radial-gradient(ellipse at 35% 30%,#fffdf4,#f7e8c3 65%,#ecd9a8);border:2px solid #d9b978;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;transform:rotate(-8deg)}
       .char-bubble{position:relative;margin:.7rem 0 0;padding:.65rem .8rem;background:#fffdf4;border:2px solid #ecd9a8;border-radius:16px;font-size:.92rem;line-height:1.55}
       .char-bubble::before{content:"";position:absolute;top:-9px;left:28px;width:14px;height:14px;background:#fffdf4;border-left:2px solid #ecd9a8;border-top:2px solid #ecd9a8;transform:rotate(45deg)}
-      .kiwi-footprint{position:fixed;z-index:5;width:22px;height:16px;pointer-events:none;opacity:0;transition:opacity .6s}
-      .kiwi-footprint.show{opacity:.55}
-      .kiwi-footprint::before,.kiwi-footprint::after{content:"";position:absolute;background:#b0894f;border-radius:50%}
-      .kiwi-footprint::before{width:7px;height:13px;left:2px;top:1px;transform:rotate(-24deg)}
-      .kiwi-footprint::after{width:7px;height:13px;right:2px;top:1px;transform:rotate(24deg)}
     </style>
   </head>
   <body class="intro-lock notranslate" translate="no">
@@ -2916,26 +2911,5 @@
       })();
     </script>
   
-<script>
-(function(){
-  var steps=[];
-  for(var i=0;i<14;i++){
-    var el=document.createElement('div');
-    el.className='kiwi-footprint';
-    el.style.left=(i%2? 'auto':'18px');
-    el.style.right=(i%2? '18px':'auto');
-    el.style.top=(90+i*52)+'px';
-    el.style.transform='rotate('+(i%2?18:-18)+'deg)';
-    document.body.appendChild(el); steps.push(el);
-  }
-  function update(){
-    var max=document.documentElement.scrollHeight-innerHeight;
-    var ratio=max>0? scrollY/max:0;
-    var count=Math.floor(ratio*steps.length);
-    steps.forEach(function(el,i){ el.classList.toggle('show', i<count); });
-  }
-  addEventListener('scroll',update,{passive:true}); update();
-})();
-</script>
 </body>
 </html>
