@@ -1049,12 +1049,12 @@
             <a class="hero-version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>繁體字版で遊ぶ</span>
               <span class="v-sub">台湾ウズ</span>
-              <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-tw-price data-tw-after="台湾ウズで公開中">セール中 280コイン</span>
             </a>
             <a class="hero-version-btn" href="https://uzu-app.com/ja/scenario/25215?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>コードモード版で遊ぶ</span>
               <span class="v-sub">日本語・コードモード</span>
-              <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span><span class="v-usual">（通常500円）</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-code-price>セール中 280コイン</span><span class="v-usual" data-code-usual>（通常500円）</span>
             </a>
           </div>
         </div>
@@ -1085,6 +1085,11 @@
             <img draggable="false" class="divider" src="assets/egg-divider.png" alt="" width="1080" height="94" loading="lazy"  oncontextmenu="return false" ondragstart="return false" />
           </div>
           <div class="card news-list">
+            <div class="news-item">
+              <span class="news-date">2026.12.20</span>
+              <span class="news-tag">セール</span>
+              <p>繁体字版（台湾ウズ）のセールは本日12月20日19:00までです。280コインで遊べます。通常版210コイン（1月14日まで）とコードモード版280コイン（2027年1月2日まで）のセールは続いています。</p>
+            </div>
             <div class="news-item">
               <span class="news-date">2026.12.09</span>
               <span class="news-tag">セール</span>
@@ -1266,7 +1271,7 @@
               <div class="row"><dt>プレイ人数</dt><dd>4人</dd></div>
               <div class="row"><dt>GM</dt><dd>GMレス（進行役なしで遊べます）</dd></div>
               <div class="row"><dt>所要時間</dt><dd>約75分</dd></div>
-              <div class="row row-price"><dt>価格</dt><dd><span class="price-now">通常版はセール 210コイン（通常350コイン・140コインお得）</span><span class="price-usual">セールは12月14日〜1月14日まで／1月15日〜31日は280コイン（70コイン引き）</span><span class="price-now">コードモード版はセール中 280コイン（通常500円）</span><span class="price-usual">セールは2027年1月2日まで／1月15日〜31日も280コイン（70コイン引き）</span><span class="price-now">繁体字版もセール中 280コイン</span><span class="price-usual">セールは2026年12月20日19:00まで</span></dd></div>
+              <div class="row row-price"><dt>価格</dt><dd><span class="price-now">通常版はセール 210コイン（通常350コイン・140コインお得）</span><span class="price-usual">セールは12月14日〜1月14日まで／1月15日〜31日は280コイン（70コイン引き）</span><span class="price-now" data-code-row>コードモード版はセール中 280コイン（通常500円）</span><span class="price-usual" data-code-row-note>セールは2027年1月2日まで／1月15日〜31日も280コイン（70コイン引き）</span><span class="price-now" data-tw-price data-tw-after="繁体字版は台湾ウズで公開中">繁体字版もセール中 280コイン</span><span class="price-usual" data-tw-note data-tw-after="">セールは2026年12月20日19:00まで</span></dd></div>
               <div class="row"><dt>作者</dt><dd>あめんぼあかいな</dd></div>
             </dl>
           </div>
@@ -1288,12 +1293,12 @@
               <a class="version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">繁體字版で遊ぶ</span>
                 <span class="v-sub">台湾ウズ</span>
-                <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span>
+                <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-tw-price data-tw-after="台湾ウズで公開中">セール中 280コイン</span>
               </a>
               <a class="version-btn" href="https://uzu-app.com/ja/scenario/25215?openExternalBrowser=1" target="_blank" rel="noopener">
                 <span class="v-name">コードモード版で遊ぶ</span>
                 <span class="v-sub">日本語・コードモード</span>
-                <span class="egg-badge" aria-hidden="true"></span><span class="v-price">セール中 280コイン</span><span class="v-usual">（通常500円）</span>
+                <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-code-price>セール中 280コイン</span><span class="v-usual" data-code-usual>（通常500円）</span>
               </a>
             </div>
           </div>
@@ -1763,6 +1768,30 @@
           // 210コイン期間と280コイン期間で終了日が違うため、
           // 開始後はカウントダウンを出さず日付だけ見せる。
           if (el) el.textContent = "";
+        })();
+        // 繁体字版は2026-12-20 19:00でセール終了。終了後はセール表示を残さない。
+        if (now > new Date("2026-12-20T19:00:00+09:00")) {
+          document.querySelectorAll("[data-tw-price]").forEach(function (el) {
+            el.textContent = el.getAttribute("data-tw-after");
+          });
+          document.querySelectorAll("[data-tw-note]").forEach(function (el) {
+            el.textContent = el.getAttribute("data-tw-after");
+          });
+        }
+        // コードモード版：1/2までセール、1/3〜1/14は通常料金、1/15〜1/31セール、2月以降は通常料金。
+        (function () {
+          var sale1End = new Date("2027-01-02T23:59:59+09:00");
+          var sale2Start = new Date("2027-01-15T00:00:00+09:00");
+          var sale2End = new Date("2027-01-31T23:59:59+09:00");
+          var onSale = now <= sale1End || (now >= sale2Start && now <= sale2End);
+          if (!onSale) {
+            document.querySelectorAll("[data-code-price]").forEach(function (el) { el.textContent = "通常料金 500円"; });
+            document.querySelectorAll("[data-code-usual]").forEach(function (el) { el.textContent = ""; });
+            document.querySelectorAll("[data-code-row]").forEach(function (el) { el.textContent = "コードモード版は通常料金 500円"; });
+            document.querySelectorAll("[data-code-row-note]").forEach(function (el) {
+              el.textContent = now < sale2Start ? "1月15日〜31日は280コイン（70コイン引き）" : "";
+            });
+          }
         })();
         // 通常版ボタンは、セール開始前は開始日を明記して今の価格と間違われないようにする。
         var normalStart = new Date("2026-12-14T00:00:00+09:00");
