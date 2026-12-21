@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 更新：2026/12/22 06:57 -->
+<!-- 更新：2026/12/22 07:07 -->
 <html lang="ja" translate="no" class="notranslate">
   <head>
     <meta charset="utf-8" />
@@ -270,6 +270,13 @@
       .news-tag { flex: 0 0 auto; font-size: .72rem; font-weight: 900; background: var(--gold); color: #4a3200; border-radius: 999px; padding: 2px 10px; }
       .news-tag.release { background: var(--berry); color: #fff; }
       .news-item p { margin: 0; font-weight: 700; }
+      .news-more summary { list-style: none; cursor: pointer; text-align: center; padding: 14px 0 6px; font-weight: 900; color: var(--leaf-deep); }
+      .news-more summary::-webkit-details-marker { display: none; }
+      .news-more summary::after { content: " ▾"; }
+      .news-more[open] summary::after { content: " ▴"; }
+      .news-more .news-close { display: none; }
+      .news-more[open] .news-open { display: none; }
+      .news-more[open] .news-close { display: inline; }
       @media (max-width: 560px) { .news-item { flex-wrap: wrap; gap: 6px 12px; } }
 
       /* story / world */
@@ -1100,16 +1107,19 @@
               <span class="news-tag">セール</span>
               <p>通常版が12月14日〜1月14日までセールになります。期間中は210コイン（通常350コインから140コイン値下げ）で遊べます。1月15日〜1月31日のウズアワード直前セールでは、通常版・コードモード版とも一律70コイン引きの280コインになります。</p>
             </div>
-            <div class="news-item">
-              <span class="news-date">2026.12.02</span>
-              <span class="news-tag release">公開</span>
-              <p>コードモード版が公開されました。UZUアプリから遊べます。</p>
-            </div>
-            <div class="news-item">
-              <span class="news-date">2026.12.02</span>
-              <span class="news-tag">セール</span>
-              <p>コードモード版と繁体字版もセール中です。コードモード版は2027年1月2日まで280コイン（通常500円）、1月15日〜1月31日のウズアワード直前セールでも280コイン（70コイン引き）<span id="sale-count-code"></span>。繁体字版は2026年12月20日19:00まで280コイン<span id="sale-count-tw"></span>。通常版は12月14日〜1月14日まで210コイン（通常350コイン・140コインお得）、1月15日〜1月31日は280コイン（70コイン引き）です。</p>
-            </div>
+            <details class="news-more">
+              <summary><span class="news-open">さらに表示</span><span class="news-close">閉じる</span></summary>
+              <div class="news-item">
+                <span class="news-date">2026.12.02</span>
+                <span class="news-tag release">公開</span>
+                <p>コードモード版が公開されました。UZUアプリから遊べます。</p>
+              </div>
+              <div class="news-item">
+                <span class="news-date">2026.12.02</span>
+                <span class="news-tag">セール</span>
+                <p>コードモード版と繁体字版もセール中です。コードモード版は2027年1月2日まで280コイン（通常500円）、1月15日〜1月31日のウズアワード直前セールでも280コイン（70コイン引き）<span id="sale-count-code"></span>。繁体字版は2026年12月20日19:00まで280コイン<span id="sale-count-tw"></span>。通常版は12月14日〜1月14日まで210コイン（通常350コイン・140コインお得）、1月15日〜1月31日は280コイン（70コイン引き）です。</p>
+              </div>
+            </details>
           </div>
         </div>
       </section>
