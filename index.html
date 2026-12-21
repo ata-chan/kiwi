@@ -1050,8 +1050,8 @@
           <div class="hero-version-btns">
             <a class="hero-version-btn" href="https://uzu-app.com/ja/scenario/20996?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>通常版で遊ぶ</span>
-              <span class="v-sub">日本語・12月14日〜1月14日セール／1月15日〜31日は280コイン</span>
-              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-normal-price>セール 210コイン</span><span class="v-usual">（通常350コイン・140コインお得）</span>
+              <span class="v-sub">日本語</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-hero-sale="normal">セール中</span>
             </a>
             <a class="hero-version-btn" href="https://uzu-app.com/zh-TW/scenario/25050?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>繁體字版で遊ぶ</span>
@@ -1061,7 +1061,7 @@
             <a class="hero-version-btn" href="https://uzu-app.com/ja/scenario/25215?openExternalBrowser=1" target="_blank" rel="noopener">
               <span>コードモード版で遊ぶ</span>
               <span class="v-sub">日本語・コードモード</span>
-              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-code-price>セール中 280コイン</span><span class="v-usual" data-code-usual>（通常500円）</span>
+              <span class="egg-badge" aria-hidden="true"></span><span class="v-price" data-hero-sale="code">セール中</span>
             </a>
           </div>
         </div>
@@ -1817,6 +1817,14 @@
           else if (now <= normal210End) priceEl.textContent = "セール 210コイン";
           else if (now <= normalSaleEnd) priceEl.textContent = "セール 280コイン";
           else priceEl.textContent = "350コイン";
+        });
+        // トップは「セール中」の短い表示だけ。詳細は下の価格欄に置く。
+        document.querySelectorAll("[data-hero-sale]").forEach(function (el) {
+          var onSale = el.getAttribute("data-hero-sale") === "code"
+            ? (now <= new Date("2027-01-02T23:59:59+09:00") ||
+               (now >= new Date("2027-01-15T00:00:00+09:00") && now <= normalSaleEnd))
+            : (now >= normalStart && now <= normalSaleEnd);
+          el.textContent = onSale ? "セール中" : "";
         });
       })();
 
