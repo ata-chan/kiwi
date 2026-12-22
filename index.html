@@ -10,10 +10,10 @@
     <meta name="google" content="notranslate" />
     <meta http-equiv="Content-Language" content="ja" />
     <link rel="icon" type="image/png" href="assets/egg-codemode-yellow.png" />
-    <title>消えた巨大卵のゆくえ 公式サイト</title>
-    <meta name="description" content="UZUアプリのマーダーミステリー『消えた巨大卵のゆくえ』公式サイト。キーウィ村の「でっかい卵祭り」の朝、巨大卵が消えた――。4人用・約75分。" />
+    <title>消えた巨大卵のゆくえ 特設サイト</title>
+    <meta name="description" content="UZUアプリのマーダーミステリー『消えた巨大卵のゆくえ』特設サイト。キーウィ村の「でっかい卵祭り」の朝、巨大卵が消えた――。4人用・約75分。" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="消えた巨大卵のゆくえ 公式サイト" />
+    <meta property="og:title" content="消えた巨大卵のゆくえ 特設サイト" />
     <meta property="og:description" content="キーウィ村で一番大切な巨大卵が消えてしまった。手がかりは、みんなの話の中に。4人で話し合ってゆくえを追う、マーダーミステリー。" />
     <meta property="og:image" content="https://ata-chan.github.io/kiwi/assets/key-visual.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -2400,12 +2400,12 @@
             var text = buildShareText();
             generateResultImage().then(function (file) {
               if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-                navigator.share({ files: [file], title: "消えた巨大卵のゆくえ 公式サイト", text: text })
+                navigator.share({ files: [file], title: "消えた巨大卵のゆくえ 特設サイト", text: text })
                   .catch(function (err) {
                     if (err && err.name !== "AbortError") saveResultImage();
                   });
               } else if (navigator.share) {
-                navigator.share({ title: "消えた巨大卵のゆくえ 公式サイト", text: text, url: SITE_URL })
+                navigator.share({ title: "消えた巨大卵のゆくえ 特設サイト", text: text, url: SITE_URL })
                   .catch(function (err) {
                     if (err && err.name !== "AbortError") copyShareText(text);
                   });
