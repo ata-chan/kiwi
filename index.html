@@ -984,7 +984,21 @@
       .egg-badge{display:inline-block;width:1.05em;height:1.3em;margin-right:.35em;vertical-align:-.25em;background:radial-gradient(ellipse at 35% 30%,#fffdf4,#f7e8c3 65%,#ecd9a8);border:2px solid #d9b978;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;transform:rotate(-8deg)}
       .char-bubble{position:relative;margin:.7rem 0 0;padding:.65rem .8rem;background:#fffdf4;border:2px solid #ecd9a8;border-radius:16px;font-size:.92rem;line-height:1.55}
       .char-bubble::before{content:"";position:absolute;top:-9px;left:28px;width:14px;height:14px;background:#fffdf4;border-left:2px solid #ecd9a8;border-top:2px solid #ecd9a8;transform:rotate(45deg)}
-    </style>
+    
+/* たまごポインタ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+        body {
+          cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M16%202.5C21.2%202.5%2025.5%2010.8%2025.5%2018.2C25.5%2024.8%2021.4%2029.5%2016%2029.5C10.6%2029.5%206.5%2024.8%206.5%2018.2C6.5%2010.8%2010.8%202.5%2016%202.5Z%27%20fill%3D%27%23fff5d9%27%20stroke%3D%27%2346351f%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2713.5%27%20rx%3D%272.6%27%20ry%3D%271.9%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2720.5%27%20cy%3D%2721.5%27%20rx%3D%273%27%20ry%3D%272.2%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2719.5%27%20cy%3D%2710.5%27%20rx%3D%271.6%27%20ry%3D%271.2%27%20fill%3D%27%23f3ddab%27%2F%3E%3Cellipse%20cx%3D%2712.5%27%20cy%3D%278.5%27%20rx%3D%271.9%27%20ry%3D%273%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.85%27%20transform%3D%27rotate%28-18%2012.5%208.5%29%27%2F%3E%3C%2Fsvg%3E") 16 16, auto;
+        }
+        a, button, [role="button"], [role="tab"], summary, label[for],
+        .char-zoom, .intro, .field-item {
+          cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2736%27%20viewBox%3D%270%200%2036%2036%27%3E%3Cpath%20d%3D%27M16%203C22%203%2026.5%2011.5%2026.5%2019C26.5%2026%2022%2031.5%2016%2031.5C10%2031.5%205.5%2026%205.5%2019C5.5%2011.5%2010%203%2016%203Z%27%20fill%3D%27%23fff5d9%27%20stroke%3D%27%2346351f%27%20stroke-width%3D%272.2%27%2F%3E%3Cellipse%20cx%3D%2711.5%27%20cy%3D%2714%27%20rx%3D%272.8%27%20ry%3D%272%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2720.5%27%20cy%3D%2722.5%27%20rx%3D%273.2%27%20ry%3D%272.4%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2719.5%27%20cy%3D%2711%27%20rx%3D%271.7%27%20ry%3D%271.3%27%20fill%3D%27%23f3ddab%27%2F%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%279%27%20rx%3D%272%27%20ry%3D%273.2%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.85%27%20transform%3D%27rotate%28-18%2012%209%29%27%2F%3E%3Cpolygon%20points%3D%2729%2C1%2030.3%2C4.7%2034%2C5%2031%2C7.3%2032%2C11%2029%2C9%2026%2C11%2027%2C7.3%2024%2C5%2027.7%2C4.7%27%20fill%3D%27%23f7c948%27%20stroke%3D%27%23b97e14%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") 16 17, pointer;
+        }
+        input, textarea, [contenteditable="true"] { cursor: text; }
+        select { cursor: auto; }
+      }
+
+</style>
   </head>
   <body class="intro-lock notranslate" translate="no">
     <!-- OPENING INTRO -->
@@ -998,18 +1012,6 @@
       <p class="intro-loading" aria-hidden="true">読み込み中<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
     </div>
     <noscript><style>.intro { display: none; } body.intro-lock { overflow: auto; }
-/* たまごポインタ */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-        body {
-          cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cpath%20d%3D%27M16%202.5C21.2%202.5%2025.5%2010.8%2025.5%2018.2C25.5%2024.8%2021.4%2029.5%2016%2029.5C10.6%2029.5%206.5%2024.8%206.5%2018.2C6.5%2010.8%2010.8%202.5%2016%202.5Z%27%20fill%3D%27%23fff5d9%27%20stroke%3D%27%2346351f%27%20stroke-width%3D%272%27%2F%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2713.5%27%20rx%3D%272.6%27%20ry%3D%271.9%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2720.5%27%20cy%3D%2721.5%27%20rx%3D%273%27%20ry%3D%272.2%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2719.5%27%20cy%3D%2710.5%27%20rx%3D%271.6%27%20ry%3D%271.2%27%20fill%3D%27%23f3ddab%27%2F%3E%3Cellipse%20cx%3D%2712.5%27%20cy%3D%278.5%27%20rx%3D%271.9%27%20ry%3D%273%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.85%27%20transform%3D%27rotate%28-18%2012.5%208.5%29%27%2F%3E%3C%2Fsvg%3E") 16 16, auto;
-        }
-        a, button, [role="button"], [role="tab"], summary, label[for],
-        .char-zoom, .intro, .field-item {
-          cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2736%27%20height%3D%2736%27%20viewBox%3D%270%200%2036%2036%27%3E%3Cpath%20d%3D%27M16%203C22%203%2026.5%2011.5%2026.5%2019C26.5%2026%2022%2031.5%2016%2031.5C10%2031.5%205.5%2026%205.5%2019C5.5%2011.5%2010%203%2016%203Z%27%20fill%3D%27%23fff5d9%27%20stroke%3D%27%2346351f%27%20stroke-width%3D%272.2%27%2F%3E%3Cellipse%20cx%3D%2711.5%27%20cy%3D%2714%27%20rx%3D%272.8%27%20ry%3D%272%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2720.5%27%20cy%3D%2722.5%27%20rx%3D%273.2%27%20ry%3D%272.4%27%20fill%3D%27%23edd393%27%2F%3E%3Cellipse%20cx%3D%2719.5%27%20cy%3D%2711%27%20rx%3D%271.7%27%20ry%3D%271.3%27%20fill%3D%27%23f3ddab%27%2F%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%279%27%20rx%3D%272%27%20ry%3D%273.2%27%20fill%3D%27%23ffffff%27%20opacity%3D%27.85%27%20transform%3D%27rotate%28-18%2012%209%29%27%2F%3E%3Cpolygon%20points%3D%2729%2C1%2030.3%2C4.7%2034%2C5%2031%2C7.3%2032%2C11%2029%2C9%2026%2C11%2027%2C7.3%2024%2C5%2027.7%2C4.7%27%20fill%3D%27%23f7c948%27%20stroke%3D%27%23b97e14%27%20stroke-width%3D%271.2%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E") 16 17, pointer;
-        }
-        input, textarea, [contenteditable="true"] { cursor: text; }
-        select { cursor: auto; }
-      }
 </style></noscript>
 
 
